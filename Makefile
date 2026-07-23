@@ -18,6 +18,7 @@ SHELL := /usr/bin/env bash
 API_URL ?= http://localhost:3000
 
 .PHONY: help install up migrate seed dev test typecheck preflight preflight-fast preflight-prod doctor clean down nuke health \
+        demo-pr demo-pr-full \
         _check-pnpm _check-docker
 
 # ---------------------------------------------------------------------------
@@ -189,3 +190,13 @@ health:  ## curl /health/ready against the API and pretty-print
 	else \
 		curl -fsS "$(API_URL)/health/ready"; echo; \
 	fi
+
+# ---------------------------------------------------------------------------
+# Puerto Rico cooperative demo (docs/demos/PUERTO_RICO.md).
+# ---------------------------------------------------------------------------
+
+demo-pr:  ## Puerto Rico cooperative — pooled-billing quote (no infra needed)
+	@bash scripts/demo-puerto-rico.sh
+
+demo-pr-full: _check-pnpm _check-docker  ## full PR demo: stack up + seed + API + live verify scenario
+	@bash scripts/demo-puerto-rico.sh --full

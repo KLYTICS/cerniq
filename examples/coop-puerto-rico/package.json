@@ -1,0 +1,20 @@
+{
+  "name": "@cerniq-examples/coop-puerto-rico",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Puerto Rico cooperative federation — live verify + isolation + COSSEC audit export against a running CERNIQ.",
+  "scripts": {
+    "start": "tsx src/scenario.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@cerniq/sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@cerniq/tsconfig": "workspace:*",
+    "@types/node": "^20.14.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  }
+}

@@ -952,6 +952,25 @@ README.md`
   Stripe pooled invoicing), OD-026 (admin-dues default), OD-027 (M-of-N
   threshold audit signing), Topology C federation.
 
+### M-058 · Puerto Rico demo + publish-readiness
+
+- **STATUS**: ✅ landed by sid=dub11r @ 2026-07-23 (branch
+  `claude/cerniq-platform-status-integration-dub11r`).
+- **Paths**: `apps/api/scripts/coop-quote.ts` (+ `coop:quote` script),
+  `examples/coop-puerto-rico/**`, `scripts/demo-puerto-rico.sh`, `Makefile`
+  (`demo-pr`/`demo-pr-full`), `packages/mcp-server/tsconfig.json`,
+  `packages/cli/{tsconfig,package}.json`, `docs/demos/PUERTO_RICO.md`,
+  `docs/ACCESS.md`.
+- **Shipped**: runnable PR cooperative demo (quote CLI over the tested
+  `coop.ts` + live SDK scenario), one-command launcher, max-depth demo runbook
+  - access guide, and **real publish-readiness fixes** — `publish:dry-run`
+    37→0 fail (built packages; fixed `TS5074` DTS build for mcp-server + cli via
+    `incremental:false`; marked npm `@cerniq/cli` private since the Go binary is
+    the shipping CLI). Access & Use hub artifact published.
+- **Remaining (operator-gated)**: npm/PyPI publish + Railway deploy (tokens/
+  creds, OD-023 + G-gates); resolve the npm CLI policies-API drift if that TS
+  package is ever to publish.
+
 ---
 
 ## How to add a new module to this board

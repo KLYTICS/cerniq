@@ -1,0 +1,7 @@
+{
+  "extends": "@cerniq/tsconfig/node.json",
+  "include": ["src/**/*"],
+  "compilerOptions": {
+    "outDir": "dist"
+  }
+}

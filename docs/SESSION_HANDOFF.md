@@ -13,6 +13,67 @@
 
 ---
 
+## 2026-07-23 (Puerto Rico demo + publish-readiness — runnable co-op demo, SDK build fixes, max-depth docs) · claim=cerniq:pr-demo-launch · sid=dub11r
+
+**Status:** ✅ Release Wave 01 pushed hard: CERNIQ is now demoable for Puerto
+Rico cooperatives and the publish gate is green. Branch
+`claude/cerniq-platform-status-integration-dub11r`. Honest boundary held: I did
+**not** publish to npm/PyPI or deploy Railway (operator tokens/creds — OD-023,
+G-gates); I made it one operator command away and verified the dry-run green.
+
+### What shipped
+
+- **Runnable demo (quote)** — `apps/api/scripts/coop-quote.ts` (+ `coop:quote`
+  npm script) imports the TESTED `coop.ts` (no duplicated billing math) and
+  prints the PR federation's pooled-savings quote. Runs with zero infra.
+  Verified: 6 Developer seats → **$336.40 individual vs $294.00 pooled, $42.40
+  saved, 53,000 overage verifies absorbed**.
+- **Live scenario** — `examples/coop-puerto-rico/` (scenario + bilingual README).
+  Registers a loan-authorization agent per cooperativa, APPROVES an in-policy
+  disbursement, DENIES an over-cap one, exports the COSSEC audit slice; isolation
+  by principalId. Typecheck-clean against the built `@cerniq/sdk` declarations
+  (examples/\* deliberately stay outside the workspace — no `-r` blast radius).
+- **One-command launcher** — `scripts/demo-puerto-rico.sh` (+ `make demo-pr` /
+  `make demo-pr-full`). Default runs the quote (verified); `--full` boots stack +
+  seed + API + live scenario.
+- **Publish-readiness (real fixes)** — `publish:dry-run` went 37→0 fail:
+  1. built the public packages (`pnpm -r build`);
+  2. **fixed a real build bug** — `@cerniq/mcp-server` + `@cerniq/cli` tsup DTS
+     builds failed `TS5074` because they extend `@cerniq/tsconfig/base.json`
+     (inherits `incremental: true`) without overriding it; added
+     `"incremental": false` (matches the working `sdk-ts`). mcp-server now builds.
+  3. **marked npm `@cerniq/cli` private** — it's NOT the shipping CLI (that's the
+     Go binary, LAUNCH §9) and carries the pre-existing SDK policies-API drift;
+     excluded from the publish wave until that tracked drift is resolved.
+     Final: `pnpm --filter @cerniq/scripts run publish:dry-run` → **153 pass · 3
+     warn · 0 fail** across the six publishable @cerniq/\* surfaces.
+- **Max-depth docs** — `docs/demos/PUERTO_RICO.md` (personas, both tracks, exact
+  commands + expected output, COSSEC/audit framing, governance, troubleshooting,
+  shipped-vs-illustrative) and `docs/ACCESS.md` (the definitive access/use front
+  door: reach a CERNIQ, key types, install, first verify, RP, MCP, operate).
+- **Access & Use hub artifact** — brand-styled front door published separately.
+
+### Verification
+
+- `pnpm --filter @cerniq/api test -- --testPathPattern 'billing/(coop|plans)'`
+  → 25/25 green (post-format).
+- `pnpm --filter @cerniq/api run coop:quote -- --preset puerto-rico` → correct
+  numbers; `make demo-pr` → same.
+- `pnpm --filter @cerniq/scripts run publish:dry-run` → 0 fail (after build).
+- `pnpm --filter @cerniq/mcp-server build` → green after the incremental fix.
+- scenario typechecked against `packages/sdk-ts/dist` declarations → clean.
+- prettier --check on all touched md/ts/json → clean.
+
+### Known / carried
+
+- npm/PyPI publish + Railway deploy remain operator-gated (tokens/creds).
+- The Go CLI (`packages/cli/main.go`) is the shipping CLI; the npm `@cerniq/cli`
+  TS package is now private pending its tracked policies-API drift fix.
+- `examples/*` are not in the pnpm workspace by design (documentation-grade,
+  run against a live API) — unchanged.
+
+---
+
 ## 2026-07-23 (Cooperative adoption surface — pooled billing model + adoption/GTM canon + go-live wave + pitch artifact) · claim=cerniq:coop-adoption · sid=dub11r
 
 **Status:** ✅ CERNIQ made adoptable + pitchable to cooperatives across five

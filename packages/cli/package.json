@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "description": "CERNIQ operator CLI — manage agents, policies, KMS, audit, and MCP from the terminal.",
   "type": "module",
+  "//private": "The SHIPPING CLI is the Go single-static binary (packages/cli/main.go, distributed via GitHub Releases + Homebrew per LAUNCH.md §9 / OD-010). This TypeScript package is a legacy surface with a tracked SDK policies-API drift (see docs/SESSION_HANDOFF.md). Marked private so it is excluded from the npm publish wave until that drift is resolved; it is NOT one of the five published SDK surfaces.",
+  "private": true,
   "license": "MIT",
   "author": "CERNIQ Labs <hello@cerniq.io>",
   "homepage": "https://cerniq.io",

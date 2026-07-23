@@ -23,6 +23,7 @@
     "prisma:studio": "prisma studio",
     "spec-sync": "tsx scripts/check-openapi-prisma-parity.ts",
     "audit-retention": "tsx scripts/run-audit-retention.ts",
+    "coop:quote": "tsx scripts/coop-quote.ts",
     "seed": "tsx ../../scripts/seed-dev.ts"
   },
   "dependencies": {
