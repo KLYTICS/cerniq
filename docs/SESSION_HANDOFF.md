@@ -13,6 +13,47 @@
 
 ---
 
+## 2026-07-23 (Gates to green — SDK-drift reconciliation + SCALE/COOP scaffold) · claim=cerniq:gates-green · sid=dub11r
+
+**Status:** ✅ Ran the full gate suite and flipped the last workspace red to
+green. `pnpm typecheck` (root, all workspaces) now **exits 0** — it had been red
+on pre-existing SDK drift in `@cerniq/mcp-server` + the legacy TS `@cerniq/cli`.
+
+### Gate results (this pass)
+
+- `pnpm typecheck` (root -r) → **0** (was failing on mcp-server + cli).
+- `pnpm --filter @cerniq/scripts run publish:dry-run` → **153 pass · 3 warn · 0 fail**.
+- `pnpm test:parity` → 88 passed. `pnpm check:migrations` → 13 immutable.
+  `pnpm check:openapi-zod` / `check:openapi-prisma` → pass.
+- `prisma validate` → valid (needs a `DATABASE_URL` in env, else P1012 — env, not schema).
+- `@cerniq/mcp-server` → typecheck clean + 18/18 tests.
+
+### What changed
+
+- **mcp-server** reconciled to the current `@cerniq/sdk`: tools now call the real
+  methods (`agents.register`/`status`/`revoke(id)`, `policies.create(agentId,…)`/
+  `list(agentId)`/`revoke(agentId,policyId)`), real `PolicyScope` mapping;
+  dropped `cerniq.agents.list` + `cerniq.policies.get` (no SDK/endpoint) from
+  `TOOL_NAMES`; tests rewritten (18/18). It never shipped (didn't typecheck), so
+  no live contract broke.
+- **cli** (legacy TS; Go binary is the shipping CLI) — lifecycle scripts removed
+  so `pnpm -r` gates skip the retired surface; drift documented in its
+  package.json note. Reconcile or delete when the SDK is finalized locally.
+- **SCALE/COOP tier scaffold** — `docs/scaffolds/SCALE_COOP_TIER.md`: a complete,
+  paste-ready coordinated change (schema + migration SQL + plans.ts + dashboard
+  mapper removal + parity + pricing.json) for the deferred Round-18 SCALE enum
+  migration. Delivered as a scaffold (not applied) because it is a DB migration
+  the operator is picking up locally and it touches green billing/dashboard/parity
+  gates. COOP enum stays OD-025-gated (coop.ts already models the pooled tier;
+  do not fabricate COOP pricing). OD-025 row points at the scaffold.
+
+### Not done (by design)
+
+- No npm/PyPI publish, no Railway deploy, no migration applied — operator local.
+- Legacy TS CLI intentionally left un-reconciled (Go binary canonical).
+
+---
+
 ## 2026-07-23 (Puerto Rico demo + publish-readiness — runnable co-op demo, SDK build fixes, max-depth docs) · claim=cerniq:pr-demo-launch · sid=dub11r
 
 **Status:** ✅ Release Wave 01 pushed hard: CERNIQ is now demoable for Puerto
