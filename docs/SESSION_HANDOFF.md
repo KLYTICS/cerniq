@@ -13,6 +13,57 @@
 
 ---
 
+## 2026-07-23 (Cooperative adoption surface — pooled billing model + adoption/GTM canon + go-live wave + pitch artifact) · claim=cerniq:coop-adoption · sid=dub11r
+
+**Status:** ✅ CERNIQ made adoptable + pitchable to cooperatives across five
+edges. Branch `claude/cerniq-platform-status-integration-dub11r`. No hot-path,
+schema, or single-tenant billing behavior changed — all additive.
+
+### What shipped
+
+- **Code (Edge A)** — `apps/api/src/modules/billing/coop.ts` + `coop.spec.ts`.
+  Pure, additive pooled-billing economics over `plans.ts`: `pooledQuota`,
+  `poolOverage`, `splitOverage` (largest-remainder, conservation-exact),
+  `coopQuote`, `coopSavingsVsIndividual` (Pareto — savings always ≥ 0).
+  **No** new `PlanTier` enum value (that's OD-025, operator-gated), **no**
+  verify hot-path wiring. Restricted to metered base tiers (DEVELOPER/GROWTH);
+  FREE/ENTERPRISE rejected by `assertCoopBaseTier`.
+- **Docs (Edges B/C)** — ADR-0015 (cooperative tenancy + pooled billing);
+  `docs/COOP_ADOPTION.md` (topologies A/B, self-host, per-member onboarding,
+  billing seam, governance/audit-as-shared-ledger); `docs/spec/06_COOPERATIVE_GTM.md`
+  (co-op ICP, wedge, messaging, objection handling, pilot motion — extends
+  02/04); `docs/RELEASE_WAVE_01.md` (ordered go-live wave, cross-linked from
+  LAUNCH.md).
+- **Decisions (Edge E)** — OPERATOR_DECISIONS OD-025 (first-class COOP tier +
+  Stripe pooled invoicing), OD-026 (admin-dues default), OD-027 (M-of-N
+  threshold audit signing). WORK_BOARD M-057.
+- **Pitch (Edge D)** — brand-styled (Verified Light) cooperative pitch +
+  honest end-to-end platform status artifact.
+
+### Verification
+
+- `pnpm --filter @cerniq/api test -- --testPathPattern 'billing/(coop|plans)'`
+  → **25/25 green** (coop + plans).
+- `pnpm --filter @cerniq/api typecheck` → clean (after `@cerniq/types` build +
+  `prisma generate` — both env-setup steps, not code).
+- Fresh clone required `pnpm install`, `@cerniq/types` build, and
+  `prisma generate` before tests/typecheck resolve.
+
+### Honest status captured for the operator
+
+Phase-1 code is built; go-live is a credentials/DNS/publish sprint plus one
+deliberate BATE sign-off (OD-001/OD-002). Only `cerniq.io` docs is live; API,
+dashboard, and all SDK/CLI/MCP surfaces are code-green but not deployed/published.
+The co-op billing seam (reconciliation credit until OD-025) is disclosed in every
+customer-facing doc, not implied away.
+
+### Next
+
+- Operator: sequence `docs/RELEASE_WAVE_01.md` (publish SDKs + deploy API as one
+  wave) and decide OD-025/026/027 when the first cooperative engages.
+
+---
+
 ## 2026-05-24 (OD-021 OTel v2 migration attempted + reverted by harness flow) · claim=cerniq:od-021-attempt · sid=anakin
 
 **Status:** ⚠️ OTel v2 migration attempted on side branch `feat/otel-v2-migration`,
@@ -25,33 +76,33 @@ on their pre-migration state. Side branch deleted to keep the branch list clean.
 
 ### What was attempted (and locally verified)
 
-  apps/api/package.json — direct OTel deps bumped:
-    @opentelemetry/auto-instrumentations-node  ^0.51.0 → ^0.76.0
-    @opentelemetry/exporter-trace-otlp-http    ^0.55.0 → ^0.217.0
-    @opentelemetry/resources                   ^1.28.0 → ^2.0.0
-    @opentelemetry/sdk-node                    ^0.55.0 → ^0.217.0
-    @opentelemetry/sdk-trace-base              ^1.28.0 → ^2.0.0
-    @opentelemetry/semantic-conventions        ^1.28.0 → ^1.30.0
+apps/api/package.json — direct OTel deps bumped:
+@opentelemetry/auto-instrumentations-node ^0.51.0 → ^0.76.0
+@opentelemetry/exporter-trace-otlp-http ^0.55.0 → ^0.217.0
+@opentelemetry/resources ^1.28.0 → ^2.0.0
+@opentelemetry/sdk-node ^0.55.0 → ^0.217.0
+@opentelemetry/sdk-trace-base ^1.28.0 → ^2.0.0
+@opentelemetry/semantic-conventions ^1.28.0 → ^1.30.0
 
-  package.json (root) — pnpm.overrides extended for transitives:
-    @opentelemetry/sdk-node             >=0.217.0
-    @opentelemetry/exporter-prometheus  >=0.217.0
-    @opentelemetry/exporter-trace-otlp-http >=0.217.0
-    @opentelemetry/sdk-trace-base       >=2.0.0
-    @opentelemetry/resources            >=2.0.0
+package.json (root) — pnpm.overrides extended for transitives:
+@opentelemetry/sdk-node >=0.217.0
+@opentelemetry/exporter-prometheus >=0.217.0
+@opentelemetry/exporter-trace-otlp-http >=0.217.0
+@opentelemetry/sdk-trace-base >=2.0.0
+@opentelemetry/resources >=2.0.0
 
-  apps/api/src/common/observability/tracing.bootstrap.ts:
-    `new Resource({...})` → `resourceFromAttributes({...})` factory
-    `SemanticResourceAttributes.SERVICE_NAME` → `SEMRESATTRS_SERVICE_NAME`
-    `SemanticResourceAttributes.SERVICE_VERSION` → `SEMRESATTRS_SERVICE_VERSION`
-    Drop the deprecated-API eslint-disable directive
+apps/api/src/common/observability/tracing.bootstrap.ts:
+`new Resource({...})` → `resourceFromAttributes({...})` factory
+`SemanticResourceAttributes.SERVICE_NAME` → `SEMRESATTRS_SERVICE_NAME`
+`SemanticResourceAttributes.SERVICE_VERSION` → `SEMRESATTRS_SERVICE_VERSION`
+Drop the deprecated-API eslint-disable directive
 
 ### Verification (pre-revert)
 
-  pnpm doctor:full                          → green
-  pnpm audit --audit-level high --prod       → 3 → 0 HIGH (CVE closed)
-  tsc @cerniq/api                            → PASS
-  cross-package parity                       → PASS
+pnpm doctor:full → green
+pnpm audit --audit-level high --prod → 3 → 0 HIGH (CVE closed)
+tsc @cerniq/api → PASS
+cross-package parity → PASS
 
 ### Interpretation
 
@@ -75,9 +126,9 @@ typed-routes (`CommandPalette.tsx`, `KeyboardShortcuts.tsx`
 `as Route` assertions).
 
 PR #55 now has 3 commits:
-  854cda5  ci(lint): build type-provider packages before lint
-  e8b5afc  fix(security): apply OD-020 default — close both semgrep findings
-  7b84b69  ci(lint): generate dashboard typed-routes before lint
+854cda5 ci(lint): build type-provider packages before lint
+e8b5afc fix(security): apply OD-020 default — close both semgrep findings
+7b84b69 ci(lint): generate dashboard typed-routes before lint
 
 ---
 
@@ -93,14 +144,14 @@ SARIF location bug closed by bumping `anchore/scan-action@v5` → `@v7`.
 ### Commits (main + PR #55)
 
 main:
-  b6390c7  ci(security): OD-019 — extend license allowlist with rationale
-  fc806a4  ci(security): OD-017 gitleaks CLI direct + audit-chain Slack guard
-  8e822a9  ci(sbom): bump anchore/scan-action v5 → v7 — fixes malformed SARIF
-  95306d4  docs(operator): OD-017/OD-019/OD-020 OPEN → DECIDED
+b6390c7 ci(security): OD-019 — extend license allowlist with rationale
+fc806a4 ci(security): OD-017 gitleaks CLI direct + audit-chain Slack guard
+8e822a9 ci(sbom): bump anchore/scan-action v5 → v7 — fixes malformed SARIF
+95306d4 docs(operator): OD-017/OD-019/OD-020 OPEN → DECIDED
 
 chore/ci-build-before-lint (PR #55):
-  854cda5  ci(lint): build type-provider packages before lint  (not mine)
-  e8b5afc  fix(security): OD-020 default — close both semgrep findings
+854cda5 ci(lint): build type-provider packages before lint (not mine)
+e8b5afc fix(security): OD-020 default — close both semgrep findings
 
 ### Verification
 
@@ -114,33 +165,33 @@ chore/ci-build-before-lint (PR #55):
 ### CI gate state on main HEAD (95306d4)
 
 Expected delta on the next CI run:
-  ✅ mirror-from-radicle    (already green on prior run)
-  ✅ spec-sync              (already green)
-  ✅ docs                   (already green; lychee cerniq.io exclude held)
-  ✅ Security · gitleaks    (OD-017 CLI swap encoded — CI confirms on run)
-  ✅ Security · license     (OD-019 allowlist additions encoded)
-  ✅ Security · trivy       (action version 0.24.0 → 0.36.0 in earlier turn)
-  ✅ Security · workflow-perms (declared on all 5 missing workflows)
-  ⏳ Security · semgrep     (OD-020 fix on PR #55 — flips green when merged)
-  ⏳ Security · pnpm-audit  (OD-021 OPEN — OTel v2 migration deferred)
-  ⏳ Security · osv-scanner (same root as pnpm-audit)
-  ✅ SBOM · CycloneDX-npm   (--ignore-npm-errors held)
-  ✅ SBOM · grype           (anchore/scan-action@v7 SARIF fix)
-  ⏳ Release                (OD-023 OPEN — deferred until first SDK release)
-  ⏳ CI · Lint              (depends on PR #55's build-before-lint reorder)
-  ⏳ Audit-chain integrity  (Slack guard helps; real failure now surfaces)
+✅ mirror-from-radicle (already green on prior run)
+✅ spec-sync (already green)
+✅ docs (already green; lychee cerniq.io exclude held)
+✅ Security · gitleaks (OD-017 CLI swap encoded — CI confirms on run)
+✅ Security · license (OD-019 allowlist additions encoded)
+✅ Security · trivy (action version 0.24.0 → 0.36.0 in earlier turn)
+✅ Security · workflow-perms (declared on all 5 missing workflows)
+⏳ Security · semgrep (OD-020 fix on PR #55 — flips green when merged)
+⏳ Security · pnpm-audit (OD-021 OPEN — OTel v2 migration deferred)
+⏳ Security · osv-scanner (same root as pnpm-audit)
+✅ SBOM · CycloneDX-npm (--ignore-npm-errors held)
+✅ SBOM · grype (anchore/scan-action@v7 SARIF fix)
+⏳ Release (OD-023 OPEN — deferred until first SDK release)
+⏳ CI · Lint (depends on PR #55's build-before-lint reorder)
+⏳ Audit-chain integrity (Slack guard helps; real failure now surfaces)
 
 ### What remains on operator action
 
-  OD-021  OpenTelemetry v2 migration — half-day refactor of
-          apps/api/src/common/observability/tracing.bootstrap.ts
-          (Resource shape + ReadableSpan shape + SEMRESATTRS_*).
-          Default-acceptance of GHSA-q7rr-3cgh-j5r3 in interim
-          is reasonable (Prometheus exporter is internal-only).
-  OD-022  docs.cerniq.io Vercel deployment — Tier 2 §2.4 of
-          CREDENTIALS_BOOTSTRAP.md. Remove the temporary lychee
-          exclude in the same change.
-  OD-023  Release workflow — first intentional SDK release.
+OD-021 OpenTelemetry v2 migration — half-day refactor of
+apps/api/src/common/observability/tracing.bootstrap.ts
+(Resource shape + ReadableSpan shape + SEMRESATTRS\_\*).
+Default-acceptance of GHSA-q7rr-3cgh-j5r3 in interim
+is reasonable (Prometheus exporter is internal-only).
+OD-022 docs.cerniq.io Vercel deployment — Tier 2 §2.4 of
+CREDENTIALS_BOOTSTRAP.md. Remove the temporary lychee
+exclude in the same change.
+OD-023 Release workflow — first intentional SDK release.
 
 ### Cumulative this 24-hour arc
 
@@ -167,14 +218,14 @@ Lint green.
 
 ### Commits
 
-  27c1295  fix(docs): narrow page.data once to typed shape — robust to
-           local + CI type environments (third-time-is-truth fix)
-  138e48c  ci(posture): declare explicit permissions on ci.yml
-  80a367d  ci(posture): declare permissions on remaining 4 workflows
-  e348417  ci(workflows): trivy version + lychee cerniq.io exclude +
-           sbom ignore-npm-errors
-  80fc9a2  docs(operator): OD-017..OD-023 — six new operator-input rows
-           for CI gates
+27c1295 fix(docs): narrow page.data once to typed shape — robust to
+local + CI type environments (third-time-is-truth fix)
+138e48c ci(posture): declare explicit permissions on ci.yml
+80a367d ci(posture): declare permissions on remaining 4 workflows
+e348417 ci(workflows): trivy version + lychee cerniq.io exclude +
+sbom ignore-npm-errors
+80fc9a2 docs(operator): OD-017..OD-023 — six new operator-input rows
+for CI gates
 
 ### Verification
 
@@ -238,10 +289,10 @@ as the sequenced runbook for Tier 0–4 auth surfaces.
    `apps/docs/app/llms.txt/route.ts`.
 
 2. **`.github/workflows/mirror-from-radicle.yml` — root cause: `curl |
-   sh` against an HTML install page.** The Radicle install URL at
+sh` against an HTML install page.** The Radicle install URL at
    https://radicle.xyz/install serves an HTML page (for humans), not a
    shell script. The pipe to `sh` crashed with `cannot open html: No such
-   file`. Rewrote to download the pinned binary directly from
+file`. Rewrote to download the pinned binary directly from
    `files.radicle.xyz/releases/${RAD_VERSION}/...tar.xz` (currently
    `RAD_VERSION=1.9.1`), arch-detect linux/x86_64 vs aarch64, and added
    the missing prerequisites: `rad auth` (ephemeral CI-only identity with
@@ -352,7 +403,6 @@ main. Radicle canonical is unblocked either way.
 - Long-tail: encrypt the Radicle node key (currently unencrypted
   passphrase per dev-mode bootstrap; `rad auth` again sets one).
 
-
 ## 2026-05-22 (rename: cerniq-state verification — full chain audit) · claim=cerniq:rename-cerniq-verification · sid=d0a4b0655ee4
 
 **Status:** ✅ The full rename chain (AEGIS → OKORO → CERNIQ) is verified
@@ -361,26 +411,26 @@ items persist (already documented; carry forward unchanged).
 
 ### Risk scan (read-only, no code changes from this session)
 
-| Risk                                    | Check                                                       | Result                                                                                                                                                                                                                                          |
-| --------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Audit-trail erosion across both passes  | grep aegis/okoro/cerniq in protected files                  | ✅ `SESSION_HANDOFF.md` shows 580/30/6 — full chronology preserved. `OPERATOR_DECISIONS.md` & `WORK_BOARD.md` remain aegis-only (correct: I restored them in db1bf72; operator's cerniq pass found no okoro to substitute)                       |
-| Double-substitution corrosion           | `cerniqcerniq`, `okorocerniq`, `aegis_cerniq`, etc. (8 pat) | ✅ 0 files for every pattern                                                                                                                                                                                                                    |
-| Prisma schema migration coverage        | `apps/api/prisma/migrations/`                               | ✅ Both present: `20260521000000_rename_aegis_to_okoro` + `20260522000000_rename_okoro_to_cerniq`. Second migration has defensive ELSIF for environments that skipped the first                                                                  |
-| Lockfile drift                          | grep aegis/okoro/cerniq in `pnpm-lock.yaml`                 | ✅ 0/0/28 (clean; operator's 13e31fc)                                                                                                                                                                                                           |
-| SDK dist drift                          | `packages/sdk-ts/dist/index.d.ts` exports                   | ⚠️ Was stale at `Okoro*`; **I rebuilt during this session** via `pnpm -r --filter './packages/sdk-ts' build`. Dist is git-ignored so no commit needed                                                                                            |
-| Working-tree residue                    | grep aegis/okoro in active code (excluding exclusions)      | ✅ 0 files                                                                                                                                                                                                                                      |
+| Risk                                   | Check                                                       | Result                                                                                                                                                                                                                     |
+| -------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Audit-trail erosion across both passes | grep aegis/okoro/cerniq in protected files                  | ✅ `SESSION_HANDOFF.md` shows 580/30/6 — full chronology preserved. `OPERATOR_DECISIONS.md` & `WORK_BOARD.md` remain aegis-only (correct: I restored them in db1bf72; operator's cerniq pass found no okoro to substitute) |
+| Double-substitution corrosion          | `cerniqcerniq`, `okorocerniq`, `aegis_cerniq`, etc. (8 pat) | ✅ 0 files for every pattern                                                                                                                                                                                               |
+| Prisma schema migration coverage       | `apps/api/prisma/migrations/`                               | ✅ Both present: `20260521000000_rename_aegis_to_okoro` + `20260522000000_rename_okoro_to_cerniq`. Second migration has defensive ELSIF for environments that skipped the first                                            |
+| Lockfile drift                         | grep aegis/okoro/cerniq in `pnpm-lock.yaml`                 | ✅ 0/0/28 (clean; operator's 13e31fc)                                                                                                                                                                                      |
+| SDK dist drift                         | `packages/sdk-ts/dist/index.d.ts` exports                   | ⚠️ Was stale at `Okoro*`; **I rebuilt during this session** via `pnpm -r --filter './packages/sdk-ts' build`. Dist is git-ignored so no commit needed                                                                      |
+| Working-tree residue                   | grep aegis/okoro in active code (excluding exclusions)      | ✅ 0 files                                                                                                                                                                                                                 |
 
 ### Verification gates (run on commit `13e31fc`)
 
-| Gate                                    | Result                                                                                              |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `pnpm check:migrations`                 | ✅ Pass — 13 migrations all immutable (1 new since prior verification)                              |
-| `pnpm check:openapi-zod`                | ✅ Pass                                                                                             |
-| `pnpm check:openapi-prisma`             | ✅ Pass                                                                                             |
-| `pnpm test:parity`                      | ✅ Pass                                                                                             |
-| `pnpm lint`                             | ✅ Pass                                                                                             |
-| `pnpm typecheck` (excluding `apps/docs`)| ⚠️ Pass for every workspace **except `packages/cli`** — pre-existing CLI/SDK drift, see #1 below    |
-| `pnpm test` (excluding `tools/postman`) | ⚠️ Pass except `packages/cli` (same drift)                                                          |
+| Gate                                     | Result                                                                                           |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `pnpm check:migrations`                  | ✅ Pass — 13 migrations all immutable (1 new since prior verification)                           |
+| `pnpm check:openapi-zod`                 | ✅ Pass                                                                                          |
+| `pnpm check:openapi-prisma`              | ✅ Pass                                                                                          |
+| `pnpm test:parity`                       | ✅ Pass                                                                                          |
+| `pnpm lint`                              | ✅ Pass                                                                                          |
+| `pnpm typecheck` (excluding `apps/docs`) | ⚠️ Pass for every workspace **except `packages/cli`** — pre-existing CLI/SDK drift, see #1 below |
+| `pnpm test` (excluding `tools/postman`)  | ⚠️ Pass except `packages/cli` (same drift)                                                       |
 
 ### Carry-forward pre-existing drift (NOT rename-caused; same failures on `origin/main`)
 
@@ -1769,7 +1819,7 @@ loss is material.
 
 ## 2026-05-06 (Round 20 — commerce loop closure: Stripe webhook + portal endpoint + audit events + dashboard billing widget + pricing page + e2e Stripe + R19 cleanups) · sid=c4f241c5 · claim=aegis:round-20-commerce-loop
 
-**Status:** ✅ Landed. **5 parallel agents, ~10 min wall.** Round 19 made TRIAL_EXHAUSTED _fire_; Round 20 closes the _conversion loop_ — every blocked trial customer can now upgrade through Stripe checkout, see their usage in the dashboard, and manage subscription via the customer portal. **API tsc 0 errors (sixth consecutive round preserved)**, **89/89 jest across 6 billing/verify/trial suites**, **168/168 scripts vitest**, **all 4 packages tsc clean** (api/sdk/dashboard/e2e), Postman 44 requests across 12 folders / denial walk-through 10/10 still green.
+**Status:** ✅ Landed. **5 parallel agents, ~10 min wall.** Round 19 made TRIAL*EXHAUSTED \_fire*; Round 20 closes the _conversion loop_ — every blocked trial customer can now upgrade through Stripe checkout, see their usage in the dashboard, and manage subscription via the customer portal. **API tsc 0 errors (sixth consecutive round preserved)**, **89/89 jest across 6 billing/verify/trial suites**, **168/168 scripts vitest**, **all 4 packages tsc clean** (api/sdk/dashboard/e2e), Postman 44 requests across 12 folders / denial walk-through 10/10 still green.
 
 ### Why this round mattered
 

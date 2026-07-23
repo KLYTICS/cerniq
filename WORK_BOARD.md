@@ -3,6 +3,7 @@
 > Claimable modules for parallel Claude sessions. Read `CLAUDE.md` first.
 >
 > **Claim protocol**:
+>
 > 1. `~/.claude/peers/bin/claude-peers claim aegis <module-id> --note "..." --ttl 7200`
 > 2. Edit this file: flip `STATUS: open` → `STATUS: claimed by <sid> @ <date>`.
 > 3. When done: append handoff note to `docs/SESSION_HANDOFF.md`, release the claim.
@@ -15,9 +16,10 @@ via `claude-peers msg`.
 ## SPRINT S1 — Phase 1 MVP (post CERNIQ Gate 1, exempt for spec/scaffold)
 
 ### M-001 · @aegis/sdk-ts client implementation
+
 - **STATUS**: claimed by sid=3e2203ee @ 2026-05-01 (in progress — full
   client + crypto helpers in `packages/sdk-ts/src/{index,http,crypto,
-  agent,policy,types}.ts`)
+agent,policy,types}.ts`)
 - **Paths**: `packages/sdk-ts/**`
 - **Goal**: Implement the public TypeScript SDK matching the API surface
   documented in `docs/spec/AEGIS_API_SPEC.yaml`.
@@ -32,12 +34,14 @@ via `claude-peers msg`.
 - **Blocked by**: `packages/types` Zod schemas (M-002).
 
 ### M-002 · @aegis/types Zod schemas
+
 - **STATUS**: claimed by foundation @ 2026-05-01 (this session — DONE in core, refine later)
 - **Paths**: `packages/types/**`
 - **Goal**: Single source of truth for API request/response shapes. Mirror
   `docs/spec/AEGIS_API_SPEC.yaml`.
 
 ### M-003 · Identity module — full CRUD + handshake
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-01 — extension open
   (controller + service + dto in `apps/api/src/modules/identity/`).
   Remaining: challenge-response handshake (verifies the keypair).
@@ -52,6 +56,7 @@ via `claude-peers msg`.
   - Service tests with `>90%` coverage.
 
 ### M-004 · Policy module — create / list / revoke + scope validation
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-01 — extension open
   (controller + service + dto in `apps/api/src/modules/policy/`).
   Remaining: BullMQ-scheduled expiry sweep (`policy.expiry.worker.ts`).
@@ -66,13 +71,14 @@ via `claude-peers msg`.
   - Spend limit math verified by tests using `Decimal.js` or `bigint`.
 
 ### M-005 · Verify module — the hot path
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-01 — extension open
   (full 12-step `verify.service.ts` with `spend-guard.service.ts` +
   tests in `apps/api/src/modules/verify/`).
   Remaining for full M-005 acceptance:
-    - Extract pure algorithm into `verify.algorithm.ts` (framework-free)
-      so M-013 (CF Worker) can import it directly.
-    - Load test in `test/load/verify.test.ts` (k6 or autocannon).
+  - Extract pure algorithm into `verify.algorithm.ts` (framework-free)
+    so M-013 (CF Worker) can import it directly.
+  - Load test in `test/load/verify.test.ts` (k6 or autocannon).
 - **Paths**: `apps/api/src/modules/verify/**`
 - **Goal**: Full `/v1/verify` algorithm: parse JWT → fetch agent + policy
   → verify signature → check scope → check spend (Redis-backed counter
@@ -85,6 +91,7 @@ via `claude-peers msg`.
   - Cache key strategy documented in module README.
 
 ### M-006 · Audit module — write + paginated read + export
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-01 — extension open
   (controller + service + dto in `apps/api/src/modules/audit/`,
   `audit-chain.util.ts` + spec in `common/crypto/`).
@@ -99,6 +106,7 @@ via `claude-peers msg`.
   - Tamper-detection unit test (mutate a record, verify chain breaks).
 
 ### M-007 · BATE engine — signal ingestion + rule-based scoring
+
 - **STATUS**: scorer kernel shipped by sid=3e2203ee @ 2026-05-01 with
   interim weights · **STILL BLOCKED ON OPERATOR** for final weights
   (see `OPERATOR_DECISIONS.md` Decision 1) and cold-start policy
@@ -118,6 +126,7 @@ via `claude-peers msg`.
 - **OPERATOR INPUT NEEDED**: weights table in `docs/BATE_ALGORITHM.md`.
 
 ### M-008 · Webhooks — subscription + delivery worker
+
 - **STATUS**: module + service stubbed by sid=3e2203ee — extension open.
   Remaining: HMAC-SHA256 signature, BullMQ delivery worker with retry +
   DLQ, dashboard view of delivery status.
@@ -131,6 +140,7 @@ via `claude-peers msg`.
   - DLQ visible to dashboard.
 
 ### M-009 · Auth — API key issuance + bcrypt + dual-key (full vs. verify-only)
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-01
   (`api-key.guard.ts`, `api-key.service.ts`, `auth.module.ts`,
   decorators in `common/decorators/`).
@@ -145,6 +155,7 @@ via `claude-peers msg`.
   - Hashing cost configurable via env, defaults to 12 in prod, 4 in tests.
 
 ### M-010 · Health + readiness + Prometheus metrics
+
 - **STATUS**: health controller shipped by sid=3e2203ee @ 2026-05-01.
   Remaining: `/ready` with DB+Redis pings, `/metrics` via `prom-client`,
   SLI registration (`verify_latency_seconds`,
@@ -155,6 +166,7 @@ via `claude-peers msg`.
   DB + Redis ping), `/metrics` (prom-client).
 
 ### M-011 · Stripe billing — Free + Developer tiers, usage metering
+
 - **STATUS**: open
 - **Paths**: `apps/api/src/modules/billing/**`
 - **Goal**: Plan management, customer creation, usage record reporting for
@@ -166,9 +178,10 @@ via `claude-peers msg`.
   - Plan downgrade on payment failure (after grace period).
 
 ### M-012 · Dashboard — Next.js minimal portal
+
 - **STATUS**: claimed by sid=3e2203ee @ 2026-05-01 (in progress — directory
   scaffold at `apps/dashboard/{app/{agents,audit,billing,policies,webhooks},
-  components,lib,public}/`)
+components,lib,public}/`)
 - **Paths**: `apps/dashboard/**`
 - **Goal**: Login (custom or Auth.js), API key management, agent CRUD UI,
   policy CRUD, audit log viewer, trust score widget.
@@ -179,6 +192,7 @@ via `claude-peers msg`.
   - All forms use Zod schemas from `@aegis/types`.
 
 ### M-013 · Cloudflare Worker — `/v1/verify` edge port (Phase 3)
+
 - **STATUS**: stub claimed by sid=3e2203ee @ 2026-05-01
   (`workers/cf-verify/src/` directory created).
   See `infra/cloudflare/README.md` for the planning notes.
@@ -189,43 +203,46 @@ via `claude-peers msg`.
 - **Pre-req**: M-005 must keep its core logic in framework-free utilities.
 
 ### M-014 · Documentation site — docs.aegislabs.io
+
 - **STATUS**: ✅ **FULLY SHIPPED** by sid=gifted-payne @ 2026-05-18 (Round 24 vertical slice + Round 25 max-functionality wire + Round 26 max-width extension). Remaining work is content authorship, not platform.
   Framework: **Fumadocs 14** on Next.js 16 + React 19 (no vendor lock-in; matches dashboard stack reality).
   Round 25 wired:
-    - **OpenAPI auto-render**: `apps/docs/scripts/generate-api-docs.mjs` runs `fumadocs-openapi generate` pre-build and pre-dev against `docs/spec/AEGIS_API_SPEC.yaml` → output under gitignored `content/docs/api/(generated)/`.
-    - **Search**: Orama via `fumadocs-core/search/server` at `app/api/search/route.ts` — zero vendor, no Algolia, no Pagefind sidecar.
-    - **CI gates**: `.github/workflows/docs.yml` runs typecheck, cross-package parity, lychee link-check, and a main-only `next build` gate.
-    - **Deploy**: `apps/docs/vercel.json` set up for monorepo-aware Vercel build.
-    - **Live components (6 total)**: prior 3 from Round 24 (`DenialPrecedence`, `PricingTable`, `SdkVersionBadges`) plus `StatusBadge` (reads `/health` from `AEGIS_API_BASE_URL`), `TrustBandLegend` (imports `TRUST_BAND_THRESHOLDS`), `WebhookEventCatalog` (imports `WEBHOOK_EVENT`).
-    - **Parity tests (3 total)**: prior denial-precedence test plus `docs-trust-bands-parity.spec.ts`, `docs-webhook-events-parity.spec.ts`. Build fails if any docs component drops a wire-constant import.
-    - **Content backbone**: 4 persona pages (SRE, developer, security, auditor); 3 industry quickstarts (fintech-payments, ai-platform-tool-call, saas-seat-provisioning); 3 new concept pages (trust-bands, audit-chain, webhooks); 4 new API reference pages (policies, verify, audit, webhooks, billing); compliance overview.
-    - **SEO + AI-crawler surface**: `app/sitemap.ts`, `app/robots.ts`, `app/llms.txt/route.ts` (llmstxt.org convention — curated index for AI consumers).
-  Round 26 wired (the previously-deferred Round 25 candidates, all of them, max-width):
-    - **TypeDoc → SDK reference**: `apps/docs/typedoc.json` + `apps/docs/scripts/generate-sdk-docs.mjs`. Regenerates on every `pnpm dev`/`pnpm build` via the same `predev`/`prebuild` hook pattern as the OpenAPI generator. Output under gitignored `content/docs/sdk/(generated)/typescript/`.
-    - **Curated SDK landings** for the 4 non-TS public packages: `sdk/{python,cli,verifier-rp,mcp}.mdx`. All linked from the new `/docs/sdk` nav section.
-    - **Lighthouse CI**: `apps/docs/lighthouserc.json` + `.github/workflows/lighthouse-docs.yml`. Strict budgets — perf ≥ 0.85, a11y ≥ 0.95, best-practices ≥ 0.9, SEO ≥ 0.95. Runs `next start` + Lighthouse on 7 representative URLs.
-    - **Open Graph images** via `next/og`: `app/opengraph-image.tsx` (homepage aurora-gradient hero), `app/docs/[[...slug]]/opengraph-image.tsx` (per-page dynamic title + section + description), `app/twitter-image.tsx` (re-exports OG).
-    - **`<JwksFingerprint/>`** live component: RFC 7638 thumbprints of `/.well-known/audit-signing-key`, computed in-page with `createHash('sha256')`. Embedded in auditor persona, compliance overview, and audit-chain concept.
-    - **PR preview auto-comment**: `.github/workflows/docs-preview-comment.yml` posts a curated reviewer checklist on every docs PR (alongside Vercel's auto preview-URL comment). `apps/docs/.vercelignore` trims deploy bundle.
-    - **QoL adds** (max-width signal): `/api/docs` structured JSON index for AI consumers (companion to `/llms.txt`); `<RunnableExample/>` MDX wrapper for StackBlitz/CodeSandbox embeds; branded 404 page; `CHANGELOG.md`; `CONTRIBUTING.md`.
-    - **Bugfix**: `<SdkVersionBadges/>` displayed package directory names (`@aegis/sdk-ts`, `@aegis/cli`) instead of published names (`@aegis/sdk`, `aegis (cli)`).
-  Remaining for M-014 closure (operator-only — no further code work):
-    - `pnpm install` from repo root.
-    - Vercel project pointed at `apps/docs/` Root Directory.
-    - `docs.aegislabs.io` DNS.
-    - Env on Vercel: `AEGIS_API_BASE_URL`, `NEXT_PUBLIC_DOCS_URL`.
+  - **OpenAPI auto-render**: `apps/docs/scripts/generate-api-docs.mjs` runs `fumadocs-openapi generate` pre-build and pre-dev against `docs/spec/AEGIS_API_SPEC.yaml` → output under gitignored `content/docs/api/(generated)/`.
+  - **Search**: Orama via `fumadocs-core/search/server` at `app/api/search/route.ts` — zero vendor, no Algolia, no Pagefind sidecar.
+  - **CI gates**: `.github/workflows/docs.yml` runs typecheck, cross-package parity, lychee link-check, and a main-only `next build` gate.
+  - **Deploy**: `apps/docs/vercel.json` set up for monorepo-aware Vercel build.
+  - **Live components (6 total)**: prior 3 from Round 24 (`DenialPrecedence`, `PricingTable`, `SdkVersionBadges`) plus `StatusBadge` (reads `/health` from `AEGIS_API_BASE_URL`), `TrustBandLegend` (imports `TRUST_BAND_THRESHOLDS`), `WebhookEventCatalog` (imports `WEBHOOK_EVENT`).
+  - **Parity tests (3 total)**: prior denial-precedence test plus `docs-trust-bands-parity.spec.ts`, `docs-webhook-events-parity.spec.ts`. Build fails if any docs component drops a wire-constant import.
+  - **Content backbone**: 4 persona pages (SRE, developer, security, auditor); 3 industry quickstarts (fintech-payments, ai-platform-tool-call, saas-seat-provisioning); 3 new concept pages (trust-bands, audit-chain, webhooks); 4 new API reference pages (policies, verify, audit, webhooks, billing); compliance overview.
+  - **SEO + AI-crawler surface**: `app/sitemap.ts`, `app/robots.ts`, `app/llms.txt/route.ts` (llmstxt.org convention — curated index for AI consumers).
+    Round 26 wired (the previously-deferred Round 25 candidates, all of them, max-width):
+  - **TypeDoc → SDK reference**: `apps/docs/typedoc.json` + `apps/docs/scripts/generate-sdk-docs.mjs`. Regenerates on every `pnpm dev`/`pnpm build` via the same `predev`/`prebuild` hook pattern as the OpenAPI generator. Output under gitignored `content/docs/sdk/(generated)/typescript/`.
+  - **Curated SDK landings** for the 4 non-TS public packages: `sdk/{python,cli,verifier-rp,mcp}.mdx`. All linked from the new `/docs/sdk` nav section.
+  - **Lighthouse CI**: `apps/docs/lighthouserc.json` + `.github/workflows/lighthouse-docs.yml`. Strict budgets — perf ≥ 0.85, a11y ≥ 0.95, best-practices ≥ 0.9, SEO ≥ 0.95. Runs `next start` + Lighthouse on 7 representative URLs.
+  - **Open Graph images** via `next/og`: `app/opengraph-image.tsx` (homepage aurora-gradient hero), `app/docs/[[...slug]]/opengraph-image.tsx` (per-page dynamic title + section + description), `app/twitter-image.tsx` (re-exports OG).
+  - **`<JwksFingerprint/>`** live component: RFC 7638 thumbprints of `/.well-known/audit-signing-key`, computed in-page with `createHash('sha256')`. Embedded in auditor persona, compliance overview, and audit-chain concept.
+  - **PR preview auto-comment**: `.github/workflows/docs-preview-comment.yml` posts a curated reviewer checklist on every docs PR (alongside Vercel's auto preview-URL comment). `apps/docs/.vercelignore` trims deploy bundle.
+  - **QoL adds** (max-width signal): `/api/docs` structured JSON index for AI consumers (companion to `/llms.txt`); `<RunnableExample/>` MDX wrapper for StackBlitz/CodeSandbox embeds; branded 404 page; `CHANGELOG.md`; `CONTRIBUTING.md`.
+  - **Bugfix**: `<SdkVersionBadges/>` displayed package directory names (`@aegis/sdk-ts`, `@aegis/cli`) instead of published names (`@aegis/sdk`, `aegis (cli)`).
+    Remaining for M-014 closure (operator-only — no further code work):
+  - `pnpm install` from repo root.
+  - Vercel project pointed at `apps/docs/` Root Directory.
+  - `docs.aegislabs.io` DNS.
+  - Env on Vercel: `AEGIS_API_BASE_URL`, `NEXT_PUBLIC_DOCS_URL`.
 - **Paths**: `apps/docs/**`, `tests/cross-package/docs-*.spec.ts`, `.github/workflows/docs.yml`, `.github/workflows/lighthouse-docs.yml`, `.github/workflows/docs-preview-comment.yml`
 - **Goal**: Live (not static) documentation — every customer-visible contract
   renders from the running platform or workspace source. Drift becomes a
   build break, not a customer ticket.
 
 ### M-015 · Python SDK
+
 - **STATUS**: ✅ landed by sid=a9198691 @ 2026-05-01 — 24 files, 70 tests green, mypy --strict clean, ruff clean, JWT byte-equivalent to TS SDK
 - **Paths**: `packages/sdk-py/**`
 - **Goal**: Mirror TS SDK for Python consumers (LangChain, CrewAI, custom).
 - **Delivered**: `AsyncAegis` (primary) + `Aegis` (sync wrapper), `agents`/`policies`/`verify`/`crypto` modules, pydantic v2 models for all wire shapes, typed error hierarchy, httpx async client with retry policy, hatchling build, pyproject with ruff + mypy strict + pytest config, README with quickstart.
 
 ### M-016 · Relying-party verifier (`@aegis/verifier-rp`) — NEW
+
 - **STATUS**: ✅ landed by sid=a9198691 @ 2026-05-01 — 34 files, 58 tests green (vitest), property tests via fast-check, tsup ESM+CJS dual build, tree-shakeable subpath exports per adapter
 - **Paths**: `packages/verifier-rp/**` (new package)
 - **Goal**: Drop-in TS library that lets relying parties verify AEGIS tokens
@@ -236,6 +253,7 @@ via `claude-peers msg`.
 - **Open question for operator**: Should `REPLAY_DETECTED` collapse to `INVALID_SIGNATURE` at the wire boundary, or remain distinguishable for RP observability? Currently distinguishable — flag if you want it collapsed.
 
 ### M-017 · Root e2e test harness (`tests/e2e`) — NEW
+
 - **STATUS**: ✅ landed by sid=a9198691 @ 2026-05-01 — 24 files (16 test + 5 support + load + chaos + configs), tsc --noEmit clean, vitest skip-with-banner verified when API down
 - **Paths**: `tests/**` (new top-level dir)
 - **Goal**: Black-box validation suite mirroring `~/Downloads/files (7)/aegis-test.js`
@@ -248,6 +266,7 @@ via `claude-peers msg`.
 - **Notes**: harness becomes the regression net for every API feature peer ships from this point — soft-skip tests flip to hard-assert as endpoints land.
 
 ### M-018 · Threat model + architecture audit (γ contribution) — NEW
+
 - **STATUS**: ✅ landed by sid=a9198691 @ 2026-05-01 — additive only, original docs untouched
 - **Paths**: `docs/THREAT_MODEL_v2.md` (965 lines), `docs/ARCHITECTURE_AUDIT.md` (490 lines)
 - **Goal**: Auditor-grade security analysis. Reconciles RSA-4096 vs EdDSA inconsistency in v1 threat model.
@@ -264,15 +283,18 @@ via `claude-peers msg`.
 ## SPRINT S2 — BATE deepening (post Phase 1 launch + $500 MRR)
 
 ### M-020 · ML anomaly detection v1 (Isolation Forest)
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 6 — see SESSION_HANDOFF) · gated on M-007 + 30 days of signal data
 - **Paths**: `apps/ml/**` (new), `apps/api/src/modules/bate/ml/**`
 
 ### M-021 · Trust score time-series storage
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 6 — see SESSION_HANDOFF)
 - **Paths**: `apps/api/prisma/schema.prisma` (additions),
   `apps/api/src/modules/bate/history/**`
 
 ### M-022 · Cross-principal correlation engine
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 6 — see SESSION_HANDOFF) · privacy review required first
 
 ---
@@ -285,6 +307,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
 ---
 
 ### M-016 · `/.well-known/audit-signing-key` — public verifier endpoint
+
 - **STATUS**: open
 - **Paths**: `apps/api/src/modules/wellknown/**` (new module)
 - **Goal**: Serve the AEGIS audit signing public key as a JWKS so third
@@ -293,27 +316,29 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
 - **Acceptance**:
   - GET `/.well-known/audit-signing-key` returns `application/json`
     JWKS shape: `{ keys: [{ kty: "OKP", crv: "Ed25519", x: "<b64url>",
-    kid: "<id>", use: "sig" }] }`.
+kid: "<id>", use: "sig" }] }`.
   - `Cache-Control: public, max-age=3600` (low-churn, safe to cache).
   - No auth required.
   - Documented at the dashboard "verify our audit log" page.
 
 ### M-017 · Operational scripts hardening
+
 - **STATUS**: scaffolded by sid=a9198691 @ 2026-05-01 — extension open
   (`scripts/{generate-aegis-keys,verify-spec,health-check}` shipped).
   Remaining: `scripts/seed-dev.ts` (creates a dev principal + API key
-  + agent + policy fixture for the dashboard's first run).
+  - agent + policy fixture for the dashboard's first run).
 
 ### M-018 · Apply operator decisions
+
 - **STATUS**: open · **BLOCKED ON OPERATOR** (`OPERATOR_DECISIONS.md`)
 - **Goal**: Once the operator returns the decision form, encode the
   three decisions in code:
-    1. BATE weights → `apps/api/src/modules/bate/bate.scorer.ts`
-       constants block.
-    2. Cold-start policy → new `apps/api/src/modules/bate/bate.cold-start.ts`.
-    3. Pricing tiers → new `apps/api/src/modules/billing/plans.ts`.
-  And mirror each into the relevant doc (`docs/BATE_ALGORITHM.md`,
-  `docs/spec/04_COMMERCIAL_STRATEGY.md`).
+  1. BATE weights → `apps/api/src/modules/bate/bate.scorer.ts`
+     constants block.
+  2. Cold-start policy → new `apps/api/src/modules/bate/bate.cold-start.ts`.
+  3. Pricing tiers → new `apps/api/src/modules/billing/plans.ts`.
+     And mirror each into the relevant doc (`docs/BATE_ALGORITHM.md`,
+     `docs/spec/04_COMMERCIAL_STRATEGY.md`).
 
 ---
 
@@ -326,6 +351,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
 > scaffolds and complete the layer.
 
 ### M-019 · Verify path adopts PolicyEngine + DPoP step
+
 - **STATUS**: open
 - **Paths**: `apps/api/src/modules/verify/algorithm/verify.algorithm.ts`,
   `apps/api/src/modules/verify/verify.service.ts`,
@@ -347,6 +373,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
 - **Blocked by**: peer's `aegis:bug-fix-pass` releases the verify path.
 
 ### M-020 · Auth0 module — tests + e2e + dashboard wiring
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 6 — see SESSION_HANDOFF)
 - **Paths**: `apps/api/src/modules/auth0/**/*.spec.ts`,
   `apps/api/test/auth0.e2e-spec.ts`, `apps/dashboard/**`
@@ -360,6 +387,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
 - **Reference**: ADR-0009.
 
 ### M-021 · `@aegis/mcp-server` — tests + bin + dist
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 6 — see SESSION_HANDOFF)
 - **Paths**: `packages/mcp-server/**`
 - **Goal**: scaffold landed 2026-05-02 (`server.ts` + tools + bin).
@@ -372,6 +400,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
 - **Reference**: ADR-0008 §1.
 
 ### M-022 · MCP control-plane wiring
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 6 — see SESSION_HANDOFF)
 - **Paths**: `apps/api/src/modules/mcp/mcp.service.spec.ts`,
   `apps/api/src/modules/verify/algorithm/verify.algorithm.ts` (small
@@ -385,6 +414,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
 - **Acceptance**: dashboard MCP-server list shows real activity counts.
 
 ### M-023 · `AwsKmsAdapter` (KmsAdapter implementation)
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 6 — see SESSION_HANDOFF)
 - **Paths**: `apps/api/src/modules/kms/aws-kms.adapter.ts` + spec
 - **Goal**: implement `KmsAdapter` from
@@ -396,6 +426,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
 - **Reference**: ADR-0011 §4.
 
 ### M-024 · BATE signal weights for DPoP signals
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 6 — see SESSION_HANDOFF)
 - **Paths**: `apps/api/src/modules/bate/bate.scorer.ts`,
   `docs/BATE_ALGORITHM.md`
@@ -405,6 +436,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
 - **Reference**: ADR-0010 §2.
 
 ### M-025 · Bootstrap centralization + cross-package vitest workspace
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 6 — see SESSION_HANDOFF)
 - **Paths**: `apps/api/src/common/crypto/{ed25519.util,jwt.util,audit-chain.util}.ts`
   (top-of-file change only), `apps/api/src/common/crypto/audit-chain.util.spec.ts`,
@@ -417,6 +449,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
   tests, including `tests/cross-package/sdk-api-jwt-parity.spec.ts`.
 
 ### M-026 · Schema migration: signingKeyId, RelyingPartyKind, audit metadata
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 6 — see SESSION_HANDOFF) · **BLOCKS M-019, M-022, M-023**
 - **Paths**: `apps/api/prisma/schema.prisma`,
   `apps/api/prisma/migrations/<next>/migration.sql`
@@ -428,12 +461,13 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
   5. New enum `RelyingPartyKind = HTTP_API | MCP_SERVER | OTHER`.
   6. New `Principal.policyEngine String @default("builtin")`.
   7. New `Principal.idpProvider String?` + `idpOrganizationId String?`
-     + `idpDomain String?` (Auth0 binding).
+     - `idpDomain String?` (Auth0 binding).
 - **Acceptance**: migration applies cleanly, backfill logic for
   pre-existing rows correct, peer's `seed-dev.ts` updated.
 - **Coordinate with**: peer holding `migrations/**` (`aegis:bug-fix-pass`).
 
 ### M-027 · `aegis-cli` — operator binary
+
 - **STATUS**: claimed by sid=a9198691 @ 2026-05-02 (sub-divided into
   M-040a..M-040h under SPRINT S3 — Adoption Surface). The umbrella ticket
   remains here for cross-reference; deliverable is the union of the
@@ -460,6 +494,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
   audited library).
 
 ### M-028 · Dashboard MCP-server discovery view
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 6 — see SESSION_HANDOFF)
 - **Paths**: `apps/dashboard/app/mcp-servers/**`
 - **Goal**: Bloomberg-density list of registered MCP servers with
@@ -468,18 +503,23 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
 - **Reference**: ADR-0008 §4.
 
 ### M-029 · `GcpKmsAdapter`
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 6 — see SESSION_HANDOFF) · same shape as M-023, GCP Cloud KMS asymmetric sign.
 
 ### M-030 · `VaultTransitAdapter`
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 6 — see SESSION_HANDOFF) · same shape as M-023, HashiCorp Vault transit/sign.
 
 ### M-031 · `AzureKeyVaultAdapter`
+
 - **STATUS**: open · pending Azure Key Vault EdDSA GA.
 
 ### M-032 · `Vault*HsmAdapter` for hardware HSM
+
 - **STATUS**: open · deferred to first sovereign customer.
 
 ### M-033 · `CedarPolicyEngine` adapter
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 7) — extension open for prod evaluator wiring (`@cedar-policy/cedar-wasm`) in `app.module.ts`.
 - **Paths**: `apps/api/src/common/policy-engine/cedar.engine.ts` + spec.
 - **Shipped**: full `CedarPolicyEngine` implementing `PolicyEngine`,
@@ -489,6 +529,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
 - **Reference**: ADR-0012.
 
 ### M-034 · `OpaPolicyEngine` adapter
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 7) — extension
   open for prod evaluator wiring (`@open-policy-agent/opa-wasm` or sidecar HTTP).
 - **Paths**: `apps/api/src/common/policy-engine/opa.engine.ts` + spec.
@@ -499,9 +540,10 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
 - **Reference**: ADR-0012.
 
 ### M-035 · PQ hybrid sign/verify utility
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 7) — utility
-  + spec only. Verify-path integration **still BLOCKED ON OPERATOR**
-  (OD-008 flag flip + new OD-014 trigger criteria).
+  - spec only. Verify-path integration **still BLOCKED ON OPERATOR**
+    (OD-008 flag flip + new OD-014 trigger criteria).
 - **Paths**: `apps/api/src/common/crypto/pq.util.ts` + spec.
 - **Shipped**: `signHybrid` / `verifyHybrid` / `packHybrid` /
   `unpackHybrid` against `@noble/post-quantum` ml_dsa65. FIPS 204 final
@@ -510,9 +552,11 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
 - **Reference**: ADR-0013, OD-014.
 
 ### M-036 · Audit storage compression (Parquet+zstd)
+
 - **STATUS**: open · prereq for ADR-0013 flag flip.
 
 ### M-037 · Audit signing routed through `KmsAdapter`
+
 - **STATUS**: open · **BLOCKED on `audit.service.ts` change** (parallel
   session may hold this hot path; coordinate before claiming).
 - **Paths**: `apps/api/src/modules/audit/audit.service.ts`,
@@ -523,6 +567,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
   KMS adapters end-to-end.
 
 ### M-038 · OpenTelemetry tracing wiring (call from `main.ts`)
+
 - **STATUS**: open · scaffold landed Round 7.
 - **Paths**: `apps/api/src/main.ts` (small edit), `apps/api/src/common/observability/tracing.bootstrap.ts` (NEW).
 - **Goal**: `await initTracing(...)` from `main.ts` BEFORE
@@ -532,6 +577,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
 - **Reference**: see `tracing.bootstrap.ts` docstring for span naming.
 
 ### M-039 · Policy engine prod evaluator wiring (Cedar-WASM + OPA-WASM)
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 8) — extension
   open: AppModule import of `PolicyEngineModule` + `pnpm install` of the
   WASM packages.
@@ -539,12 +585,13 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
 - **Shipped**: `CedarWasmEvaluator` (cedar-wasm SDK shape +
   obligation extraction from `@aegis_deny_reason("...")` annotations +
   `compileCedarPolicy` helper). `OpaWasmEvaluator` (opa-wasm load+evaluate
-  + LRU policy cache + `buildOpaArtifact` helper). `PolicyEngineModule`
-  registers chosen evaluators from `AEGIS_POLICY_ENGINES` env at boot.
-  Lazy-load shields unit tests from WASM dep weight.
+  - LRU policy cache + `buildOpaArtifact` helper). `PolicyEngineModule`
+    registers chosen evaluators from `AEGIS_POLICY_ENGINES` env at boot.
+    Lazy-load shields unit tests from WASM dep weight.
 - **Reference**: ADR-0012, OD-013.
 
 ### M-040 · Clerk IdP — full e2e + dashboard swap path
+
 - **STATUS**: open · adapter landed Round 7.
 - **Paths**: `apps/api/src/modules/idp-clerk/clerk.adapter.spec.ts`
   (NEW), `apps/api/test/clerk.e2e-spec.ts` (NEW), dashboard config
@@ -554,6 +601,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
 - **Reference**: ADR-0009-A, OD-015.
 
 ### M-042 · WorkOS IdP adapter (third IdpAdapter)
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 8) — extension
   open: spec tests + e2e + dashboard env switch (similar to M-040 for Clerk).
 - **Paths**: `apps/api/src/modules/idp-workos/{workos.adapter,idp-workos.module}.ts`.
@@ -564,6 +612,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
 - **Reference**: ADR-0009, ADR-0009-B (implicit).
 
 ### M-043 · PrincipalOnboarding (OD-012)
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 8) — extension
   open: dashboard wizard UI + service-internal hooks (agent.create,
   policy.create, verify success, kms.configure call `markStep`).
@@ -577,6 +626,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
 - **Reference**: OD-012.
 
 ### M-044 · CF Worker Phase 3 m2 — KV-cache edge verify
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 8). Gated by
   `AEGIS_EDGE_VERIFY_ENABLED=true` env; defaults off so production stays
   on the m1 origin-passthrough path until shadow-deploy validates the
@@ -590,6 +640,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
 - **Reference**: ADR-0003, ADR-0008, ADR-0010.
 
 ### M-045 · Industry quickstart `ai-platform-tool-call`
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 8) — peer
   also contributed `mcp-server.ts` (verifyKey/arg pattern). My
   contribution: `server.ts` (mcp-bridge wrap pattern), `aegis.ts`
@@ -598,6 +649,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
 - **Reference**: OD-011.
 
 ### M-041 · Compliance redact endpoint — e2e + dashboard surface
+
 - **STATUS**: open · controller + service + unit spec landed Round 7.
 - **Paths**: `apps/api/test/compliance-redact.e2e-spec.ts`,
   `apps/dashboard/app/audit/[id]/page.tsx` (NEW redact button on
@@ -616,15 +668,15 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
 > for AEGIS, super intuitive and easy to use, terminal functions
 > world-class". Decisions locked in `OPERATOR_DECISIONS.md` OD-009..OD-012.
 > All M-040* tickets owned by sid=a9198691 (claim
-> `aegis:adoption-frictionless-cli`, ttl 14400). The `aegis audit *`
-> CLI namespace is reserved for peer `enterprise-plane` and surfaced via
-> kubectl-style plugin discovery (any `aegis-*` binary on PATH).
+> `aegis:adoption-frictionless-cli`, ttl 14400). The `aegis audit *`CLI namespace is reserved for peer`enterprise-plane`and surfaced via
+kubectl-style plugin discovery (any`aegis-\*` binary on PATH).
 
 ### M-040a · CLI core + plugin discovery
+
 - **STATUS**: claimed by sid=a9198691 @ 2026-05-02
 - **Paths**: `packages/cli/{main.go,go.mod,cmd/{root,login,logout,whoami,
-  doctor,init,version,completion}.go,internal/{config,keychain,oauth,
-  client,plugin,version}/**}`
+doctor,init,version,completion}.go,internal/{config,keychain,oauth,
+client,plugin,version}/**}`
 - **Goal**: cobra-based CLI skeleton with kubectl-style plugin discovery
   (`aegis foo` → executes `aegis-foo` if present on PATH and not a
   built-in). Device-code OAuth login (OD-009) with OS-keychain caching.
@@ -641,14 +693,15 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
   - `go test ./...` green; `go vet` clean; `golangci-lint` clean.
 
 ### M-040b · CLI distribution + installer infra
+
 - **STATUS**: claimed by sid=a9198691 @ 2026-05-02
 - **Paths**: `.goreleaser.yaml` (NEW root), `scripts/install/install.sh`
   (NEW), `Makefile` (additive — only the `cli-*` targets), `packages/cli/
-  README.md`
+README.md`
 - **Goal**: cross-compile darwin/linux/windows × amd64/arm64 via
   goreleaser. Publish Homebrew tap (`klytics/homebrew-aegis`), Scoop
   bucket, apt repo metadata. `curl -fsSL https://get.aegis.dev/install.sh
-  | sh` installs the latest release with checksum verification. Sigstore
+| sh` installs the latest release with checksum verification. Sigstore
   signature verification optional (`AEGIS_VERIFY_SIGNATURE=1`).
 - **Acceptance**:
   - `goreleaser release --snapshot --clean` builds 6 binaries locally.
@@ -658,6 +711,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
   - SBOM (`cyclonedx`) emitted alongside binaries.
 
 ### M-040c · CLI agent / policy / verify subcommands
+
 - **STATUS**: ✅ DONE @ 2026-05-02 by sid=cli-deepwire (Round 9)
 - **Paths**: `packages/cli/cmd/{agents,policy,verify,events,report}.go`,
   `packages/cli/internal/client/**` (hand-rolled, not oapi-codegen — see
@@ -674,6 +728,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
   invariant 6 (next API version bump).
 
 ### M-040d · CLI listen / trigger / tail / dash (advanced surface)
+
 - **STATUS**: 🟡 PARTIAL — `tail` shipped as `aegis events tail` in
   Round 9 (cursor-poll, no SSE needed for an append-only chain).
   `export` shipped as `aegis events export` (streaming NDJSON).
@@ -687,6 +742,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
   ✅ 2026-05-02) and the eventual subscription-management endpoints.
 
 ### M-040e · `examples/fintech-payments` quickstart
+
 - **STATUS**: claimed by sid=a9198691 @ 2026-05-02
 - **Paths**: `examples/fintech-payments/**` (NEW)
 - **Goal**: Stripe-style checkout server in TypeScript (Express) where
@@ -697,6 +753,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
   through happy path + 3 denial reasons against a live AEGIS instance.
 
 ### M-040f · `examples/ai-platform-tool-call` quickstart
+
 - **STATUS**: claimed by sid=a9198691 @ 2026-05-02
 - **Paths**: `examples/ai-platform-tool-call/**` (NEW)
 - **Goal**: an MCP agent (Claude Desktop or generic MCP client) that
@@ -704,9 +761,10 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
   before invoking a downstream API. Demonstrates the AI-platform path
   for AEGIS adoption (the natural early-adopter wedge).
 - **Acceptance**: ships a working `mcp.json` snippet for Claude Desktop
-  + a generic Node MCP client harness.
+  - a generic Node MCP client harness.
 
 ### M-040g · `examples/saas-seat-provisioning` quickstart
+
 - **STATUS**: claimed by sid=a9198691 @ 2026-05-02
 - **Paths**: `examples/saas-seat-provisioning/**` (NEW)
 - **Goal**: SCIM-flavored agent provisioning — the SaaS pattern where an
@@ -716,6 +774,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
   verifies 10 calls, exports an audit slice.
 
 ### M-040h · Per-persona docs landings
+
 - **STATUS**: claimed by sid=a9198691 @ 2026-05-02
 - **Paths**: `docs/personas/{developer,security,sre,auditor}.md`,
   `docs/INDUSTRY_QUICKSTARTS.md`, `docs/PLUGIN_AUTHORS.md`,
@@ -733,6 +792,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
 ## SPRINT S2 — Round 9 gap-closure (2026-05-02)
 
 ### M-046 · WASM evaluator spec tests
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 9).
 - **Paths**: `apps/api/src/common/policy-engine/{cedar-wasm,opa-wasm}.evaluator.spec.ts`.
 - **Shipped**: jest specs for both WASM evaluators with fake-injected
@@ -742,16 +802,18 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
   result, deny_reasons + metadata propagation, non-string filtering.
 
 ### M-047 · WorkOS + Onboarding service specs
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 9).
 - **Paths**: `apps/api/src/modules/idp-workos/workos.adapter.spec.ts`,
   `apps/api/src/modules/onboarding/onboarding.service.spec.ts`.
 - **Shipped**: WorkOS adapter coverage of valid session, throw-on-bad,
-  expired-session, Redis cache hit, missing-orgId; aegis:* role filter.
+  expired-session, Redis cache hit, missing-orgId; aegis:\* role filter.
   Onboarding spec covers lazy-create on first read, completed-count +
   timestamps, markStep upsert, unknown-step rejection, one-way-ratchet
   timestamp preservation.
 
 ### M-048 · CF Worker edgeVerify spec
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 9).
 - **Paths**: `workers/cf-verify/test/edge-verify.spec.ts`,
   `workers/cf-verify/test/shadow.spec.ts`.
@@ -764,6 +826,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
   comparison ignoring timestamps, header encoding.
 
 ### M-049 · CF Worker shadow-mode
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 9).
 - **Paths**: `workers/cf-verify/src/shadow.ts` + `index.ts` integration.
 - **Shipped**: three-mode rollout (off/shadow/live). Shadow runs edge AND
@@ -773,6 +836,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
   to `live` after observing N days of high agreement (target ≥ 99.9%).
 
 ### M-050 · AppModule wiring + Onboarding backfill
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 9).
 - **Paths**: `apps/api/src/app.module.ts` (added 8 module imports +
   inserted into imports array), `apps/api/src/modules/onboarding/onboarding.backfill.ts`,
@@ -791,6 +855,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
 ## SPRINT S2 — Round 10 honest-gap closure (2026-05-02)
 
 ### M-051 · M-037 audit signing through `KmsAdapter`
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 10).
 - **Paths**: `apps/api/src/common/crypto/{audit-signer.service,audit-signer.service.spec}.ts`,
   `apps/api/src/common/crypto/audit-chain.util.ts` (added `signWithSigner`),
@@ -803,6 +868,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
 - **Reference**: ADR-0011, M-037.
 
 ### M-052 · Cloud KMS production boot
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 10).
 - **Paths**: `apps/api/src/modules/kms/kms.module.ts` (replaced 3 throws
   with real SDK construction; lazy-loaded cloud SDKs).
@@ -815,6 +881,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
 - **Reference**: ADR-0011 §4, M-023/M-029/M-030.
 
 ### M-053 · OnboardingBackfill scheduling + admin endpoint
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 10).
 - **Paths**: `apps/api/src/modules/onboarding/{onboarding.backfill,onboarding.controller}.ts`.
 - **Shipped**: `@Cron('*/5 * * * *')` decorator (lazy-loaded
@@ -825,6 +892,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
 - **Reference**: OD-012.
 
 ### M-054 · OTel `initTracing()` in main.ts
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 10).
 - **Paths**: `apps/api/src/main.ts` (call before `NestFactory.create`).
 - **Shipped**: `initTracing` invoked with env-driven config
@@ -834,6 +902,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
 - **Reference**: ADR-0011 §6, M-038.
 
 ### M-055 · BATE anomaly detector R-1..R-5
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 10).
 - **Paths**: `apps/api/src/modules/bate/{bate.anomaly,bate.anomaly.spec}.ts`.
 - **Shipped**: pure-function detector with 5 rules — velocity (R-1),
@@ -844,6 +913,7 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
 - **Reference**: M-007 extension.
 
 ### M-056 · Spec-sync drift CI workflow
+
 - **STATUS**: shipped by sid=3e2203ee @ 2026-05-02 (Round 10).
 - **Paths**: `.github/workflows/spec-sync.yml`.
 - **Shipped**: three jobs run on PRs touching spec / types / Prisma /
@@ -852,6 +922,35 @@ See `docs/spec/01_MASTER.md` § 7 (Phase 3) and the master backlog
   (2) OpenAPI ↔ Prisma model parity,
   (3) Denial precedence enum byte-identical across engine, verifier-rp,
   OpenAPI (ADR-0004 lock).
+
+---
+
+## SPRINT S4 — Cooperative adoption surface (2026-07-23)
+
+> Charter: make CERNIQ adoptable and pitchable to cooperatives (groups of
+> independent member orgs sharing one deployment). New entries use `cerniq:`
+> claim namespaces (post-rename). See ADR-0015.
+
+### M-057 · Cooperative tenancy + pooled billing model
+
+- **STATUS**: ✅ landed by sid=dub11r @ 2026-07-23 (branch
+  `claude/cerniq-platform-status-integration-dub11r`).
+- **Paths**: `apps/api/src/modules/billing/{coop,coop.spec}.ts`,
+  `docs/decisions/0015-cooperative-tenancy-and-pooled-billing.md`,
+  `docs/COOP_ADOPTION.md`, `docs/spec/06_COOPERATIVE_GTM.md`,
+  `docs/RELEASE_WAVE_01.md`, `OPERATOR_DECISIONS.md` (OD-025/026/027).
+- **Shipped**: pure, additive `coop.ts` — `pooledQuota`, `poolOverage`,
+  `splitOverage` (conservation-exact), `coopQuote`, `coopSavingsVsIndividual`
+  (provably non-negative) — layered on `plans.ts` with **no** Prisma enum
+  change and **no** verify hot-path wiring. 25 billing tests green
+  (coop + plans), API typecheck clean. ADR-0015 documents the model +
+  operator gates; COOP_ADOPTION is the self-host/tenancy/governance playbook;
+  06_COOPERATIVE_GTM is the pitch doctrine (extends 02/04); RELEASE_WAVE_01
+  is the ordered go-live wave. Shareable brand-styled pitch/status artifact
+  published (Verified Light).
+- **Remaining (operator-gated)**: OD-025 (first-class `COOP` PlanTier +
+  Stripe pooled invoicing), OD-026 (admin-dues default), OD-027 (M-of-N
+  threshold audit signing), Topology C federation.
 
 ---
 
