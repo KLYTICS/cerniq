@@ -5,10 +5,10 @@ import type { ToolDefinition } from '../../src/tools/registry';
 function buildCerniq() {
   return {
     agents: {
-      create: vi.fn(async (args) => ({ id: 'agt_1', ...args })),
-      get: vi.fn(async (id) => ({ id })),
-      list: vi.fn(async () => ({ agents: [], cursor: null })),
-      revoke: vi.fn(async () => ({ ok: true })),
+      register: vi.fn(async (args) => ({ agentId: 'agt_1', ...args })),
+      get: vi.fn(async (id) => ({ agentId: id })),
+      status: vi.fn(async (id) => ({ agentId: id, status: 'ACTIVE' })),
+      revoke: vi.fn(async () => undefined),
     },
   };
 }
@@ -21,40 +21,39 @@ describe('cerniq.agents.* tools', () => {
     for (const name of [
       'cerniq.agents.create',
       'cerniq.agents.get',
-      'cerniq.agents.list',
+      'cerniq.agents.status',
       'cerniq.agents.revoke',
     ]) {
       expect(reg.has(name)).toBe(true);
     }
   });
 
-  it('cerniq.agents.create maps name + public_key + metadata', async () => {
+  it('cerniq.agents.create maps to agents.register (public-key only, runtime default CUSTOM)', async () => {
     const cerniq = buildCerniq();
     const reg = new Map<string, ToolDefinition>();
     registerAgentsTools(cerniq as never, reg);
-    await reg
-      .get('cerniq.agents.create')!
-      .handler({ name: 'agent-x', public_key: 'AAAA', metadata: { ver: 1 } });
-    expect(cerniq.agents.create).toHaveBeenCalledWith({
-      name: 'agent-x',
+    await reg.get('cerniq.agents.create')!.handler({ public_key: 'AAAA', label: 'agent-x' });
+    expect(cerniq.agents.register).toHaveBeenCalledWith({
       publicKey: 'AAAA',
-      metadata: { ver: 1 },
+      runtime: 'CUSTOM',
+      label: 'agent-x',
+      model: undefined,
     });
   });
 
-  it('cerniq.agents.list passes pagination', async () => {
+  it('cerniq.agents.status fetches by id', async () => {
     const cerniq = buildCerniq();
     const reg = new Map<string, ToolDefinition>();
     registerAgentsTools(cerniq as never, reg);
-    await reg.get('cerniq.agents.list')!.handler({ limit: 25, cursor: 'cur_abc' });
-    expect(cerniq.agents.list).toHaveBeenCalledWith({ limit: 25, cursor: 'cur_abc' });
+    await reg.get('cerniq.agents.status')!.handler({ agent_id: 'agt_1' });
+    expect(cerniq.agents.status).toHaveBeenCalledWith('agt_1');
   });
 
-  it('cerniq.agents.revoke maps reason', async () => {
+  it('cerniq.agents.revoke revokes by id', async () => {
     const cerniq = buildCerniq();
     const reg = new Map<string, ToolDefinition>();
     registerAgentsTools(cerniq as never, reg);
-    await reg.get('cerniq.agents.revoke')!.handler({ agent_id: 'agt_1', reason: 'compromised' });
-    expect(cerniq.agents.revoke).toHaveBeenCalledWith('agt_1', { reason: 'compromised' });
+    await reg.get('cerniq.agents.revoke')!.handler({ agent_id: 'agt_1' });
+    expect(cerniq.agents.revoke).toHaveBeenCalledWith('agt_1');
   });
 });

@@ -2,15 +2,14 @@ import { describe, it, expect } from 'vitest';
 import { TOOL_NAMES } from '../../src/tools/registry';
 
 describe('TOOL_NAMES', () => {
-  it('contains exactly the 10 tools committed in ADR-0008', () => {
+  it('contains exactly the nine tools reconciled to the current SDK surface (ADR-0008)', () => {
     expect([...TOOL_NAMES].sort()).toEqual([
       'cerniq.agents.create',
       'cerniq.agents.get',
-      'cerniq.agents.list',
       'cerniq.agents.revoke',
+      'cerniq.agents.status',
       'cerniq.audit.search',
       'cerniq.policies.create',
-      'cerniq.policies.get',
       'cerniq.policies.list',
       'cerniq.policies.revoke',
       'cerniq.verify',
@@ -24,9 +23,8 @@ describe('TOOL_NAMES', () => {
   });
 
   it('is frozen at import time (no runtime mutation)', () => {
-    // This catches regressions where someone tries to push a new tool
-    // without updating ADR-0008.
-    expect(Object.isFrozen(TOOL_NAMES) || (TOOL_NAMES as readonly string[]).length === 10).toBe(
+    // Catches regressions where someone adds a tool without updating ADR-0008.
+    expect(Object.isFrozen(TOOL_NAMES) || (TOOL_NAMES as readonly string[]).length === 9).toBe(
       true,
     );
   });

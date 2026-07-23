@@ -1,8 +1,25 @@
-import type { Cerniq } from '@cerniq/sdk';
+import type { AgentRuntime, Cerniq } from '@cerniq/sdk';
 
 import type { ToolDefinition } from './registry.js';
 
+const RUNTIMES: readonly AgentRuntime[] = [
+  'OPENAI',
+  'ANTHROPIC',
+  'GOOGLE',
+  'HUGGINGFACE',
+  'CUSTOM',
+];
+
+function asRuntime(v: unknown): AgentRuntime {
+  return typeof v === 'string' && (RUNTIMES as readonly string[]).includes(v)
+    ? (v as AgentRuntime)
+    : 'CUSTOM';
+}
+
 export function registerAgentsTools(cerniq: Cerniq, registry: Map<string, ToolDefinition>): void {
+  // Maps to the SDK `agents.register` — CERNIQ receives only the public key
+  // (ADR-0002). The MCP tool name stays `cerniq.agents.create` (ADR-0008 §2
+  // stable name); the handler calls the current SDK method.
   registry.set('cerniq.agents.create', {
     name: 'cerniq.agents.create',
     description:
@@ -11,21 +28,27 @@ export function registerAgentsTools(cerniq: Cerniq, registry: Map<string, ToolDe
     inputSchema: {
       type: 'object',
       properties: {
-        name: { type: 'string', description: 'Human-readable agent name.' },
         public_key: {
           type: 'string',
           description: 'base64url-encoded Ed25519 public key (32 bytes).',
         },
-        metadata: { type: 'object', description: 'Free-form metadata. Cannot contain secrets.' },
+        label: { type: 'string', description: 'Human-readable agent label.' },
+        runtime: {
+          type: 'string',
+          enum: [...RUNTIMES],
+          description: 'Agent runtime. Defaults to CUSTOM.',
+        },
+        model: { type: 'string', description: 'Optional model identifier.' },
       },
-      required: ['name', 'public_key'],
+      required: ['public_key'],
       additionalProperties: false,
     },
     handler: async (args) =>
-      await cerniq.agents.create({
-        name: String(args.name),
+      await cerniq.agents.register({
         publicKey: String(args.public_key),
-        metadata: args.metadata as Record<string, unknown> | undefined,
+        runtime: asRuntime(args.runtime),
+        label: typeof args.label === 'string' ? args.label : undefined,
+        model: typeof args.model === 'string' ? args.model : undefined,
       }),
   });
 
@@ -41,22 +64,16 @@ export function registerAgentsTools(cerniq: Cerniq, registry: Map<string, ToolDe
     handler: async (args) => await cerniq.agents.get(String(args.agent_id)),
   });
 
-  registry.set('cerniq.agents.list', {
-    name: 'cerniq.agents.list',
-    description: "List agents in the caller's principal. Paginated.",
+  registry.set('cerniq.agents.status', {
+    name: 'cerniq.agents.status',
+    description: "Fetch an agent's current status and trust band/score.",
     inputSchema: {
       type: 'object',
-      properties: {
-        limit: { type: 'number', minimum: 1, maximum: 100 },
-        cursor: { type: 'string' },
-      },
+      properties: { agent_id: { type: 'string' } },
+      required: ['agent_id'],
       additionalProperties: false,
     },
-    handler: async (args) =>
-      await cerniq.agents.list({
-        limit: typeof args.limit === 'number' ? args.limit : undefined,
-        cursor: typeof args.cursor === 'string' ? args.cursor : undefined,
-      }),
+    handler: async (args) => await cerniq.agents.status(String(args.agent_id)),
   });
 
   registry.set('cerniq.agents.revoke', {
@@ -66,17 +83,12 @@ export function registerAgentsTools(cerniq: Cerniq, registry: Map<string, ToolDe
       'the agent under a new id (ADR-0004).',
     inputSchema: {
       type: 'object',
-      properties: {
-        agent_id: { type: 'string' },
-        reason: { type: 'string', description: 'Free-form reason; appears in audit log.' },
-      },
+      properties: { agent_id: { type: 'string' } },
       required: ['agent_id'],
       additionalProperties: false,
     },
     handler: async (args) => {
-      await cerniq.agents.revoke(String(args.agent_id), {
-        reason: typeof args.reason === 'string' ? args.reason : undefined,
-      });
+      await cerniq.agents.revoke(String(args.agent_id));
     },
   });
 }

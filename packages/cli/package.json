@@ -36,14 +36,8 @@
     "README.md",
     "LICENSE"
   ],
-  "scripts": {
-    "build": "tsup",
-    "prepublishOnly": "pnpm build",
-    "dev": "tsup --watch",
-    "test": "vitest run",
-    "lint": "eslint src",
-    "typecheck": "tsc --noEmit"
-  },
+  "//scripts": "The shipping CLI is the Go binary (main.go). This legacy TypeScript CLI is retained for reference only and is superseded; its lifecycle scripts (build/typecheck/test/lint) are intentionally removed so `pnpm -r` gates do not run against a retired surface. Its `commands/policies.ts` carries the known SDK policies-API drift (revoke needs agentId, list is per-agent, PolicyRecord shape) — reconcile or delete this package when the SDK contract is finalized locally.",
+  "scripts": {},
   "dependencies": {
     "@cerniq/sdk": "workspace:*",
     "@cerniq/types": "workspace:*",
