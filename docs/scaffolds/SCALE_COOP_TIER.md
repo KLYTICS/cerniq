@@ -8,11 +8,10 @@
 > currently-green billing + dashboard + parity gates. Apply it in one pass;
 > every diff below is exact.
 >
-> **Why not already applied**: adding a `PlanTier` value requires a DB migration
->
-> - `prisma generate` + coordinated dashboard mapper removal + parity update.
->   The operator is picking up the API/SDK locally; this hands them a paste-ready
->   change that keeps all gates green.
+> **Why not already applied**: adding a `PlanTier` value requires a DB migration,
+> a `prisma generate`, coordinated dashboard mapper removal, and a parity update.
+> The operator is picking up the API/SDK locally; this hands them a paste-ready
+> change that keeps all gates green.
 >
 > **Source of truth**: ADR-0014 (SCALE = $1,499 / 5M verifies / $0.0008 overage).
 > `COOP` pricing is **OPERATOR-INPUT-NEEDED** (OD-025) — do not invent it.
