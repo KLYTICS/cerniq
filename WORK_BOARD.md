@@ -988,6 +988,19 @@ README.md`
   federation-aware key resolution + per-peer revocation in `CerniqVerifier`
   (ADR-0017); FROST + cross-instance revocation propagation are follow-ons.
 
+### M-060 · ICP smash — offline auditor moat + federation config
+
+- **STATUS**: ✅ landed by sid=dub11r @ 2026-07-23.
+- **Paths**: `packages/audit-verifier/src/threshold.ts` (+ spec, index export),
+  `tests/cross-package/threshold-verify-parity.spec.ts`,
+  `packages/verifier-rp/src/federation.ts` (`loadFederationTrustList` + spec).
+- **Shipped**: portable offline threshold verification (`verifyThresholdRoot`)
+  so a regulator/co-op member verifies a quorum-sealed chain with no CERNIQ
+  service — completing the ADR-0016 governance moat; a cross-package parity gate
+  binding the audit-verifier and apps/api implementations (test:parity 88→101);
+  and a federation trust-list loader (env/file → validated list) for Topology C.
+- **Remaining (gated)**: same as M-059 (producing-side + verifier wiring).
+
 ---
 
 ## How to add a new module to this board

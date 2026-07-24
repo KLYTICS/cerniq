@@ -26,6 +26,24 @@ export { canonicalize, decodeBase64Url, encodeBase64Url, sortKeys, utf8 } from '
 export { loadJwksFromFile, loadJwksFromUrl, lookupPublicKey, validateJwks } from './jwks.js';
 export { buildSignedMessage, computePrevHash, verifyChain, verifyRow } from './chain.js';
 
+// Threshold (M-of-N) offline verification (ADR-0016) — verify a quorum-sealed
+// audit root against the cosigner public keys, no CERNIQ service required.
+export {
+  validateThresholdConfig,
+  hasQuorum,
+  verifyThresholdCosignatures,
+  verifyThresholdRoot,
+  nobleVerify,
+} from './threshold.js';
+export type {
+  Cosigner,
+  ThresholdConfig,
+  Cosignature,
+  VerifyEd25519,
+  CosignatureRejection,
+  ThresholdVerifyResult,
+} from './threshold.js';
+
 /** Convenience helper: parse an NDJSON file or string into AuditEventRow[]
  *  via line-streaming. Permissive — silently drops blank lines and rejects
  *  non-object lines with a clear error so callers can inspect the row id. */

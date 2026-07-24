@@ -121,3 +121,40 @@ export function resolvePeer(list: FederationTrustList, origin: TokenOrigin): Pee
 export function trustedJwksUrls(list: FederationTrustList): string[] {
   return [...new Set(list.peers.filter(isEnabled).map((p) => p.jwksUrl))];
 }
+
+/**
+ * Parse and validate a federation trust list from an env var / config file
+ * (JSON string) or an already-parsed object. Throws a single, clear error on
+ * malformed JSON or an invalid list — Topology C must fail to start rather than
+ * boot with a trust misconfiguration.
+ *
+ * Shape accepted: `{ "self"?: string, "peers": FederationPeer[] }`.
+ *
+ * @example
+ *   loadFederationTrustList(process.env.CERNIQ_FEDERATION_TRUST ?? '{"peers":[]}')
+ */
+export function loadFederationTrustList(source: string | unknown): FederationTrustList {
+  let parsed: unknown = source;
+  if (typeof source === 'string') {
+    try {
+      parsed = JSON.parse(source);
+    } catch (err) {
+      throw new Error(
+        `federation trust list is not valid JSON: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+    throw new Error('federation trust list must be an object with a "peers" array');
+  }
+  const obj = parsed as Record<string, unknown>;
+  if (!Array.isArray(obj.peers)) {
+    throw new Error('federation trust list is missing the "peers" array');
+  }
+  if (obj.self !== undefined && typeof obj.self !== 'string') {
+    throw new Error('federation trust list "self" must be a string when present');
+  }
+  const list = parsed as FederationTrustList;
+  validateTrustList(list); // throws on any structural ambiguity
+  return list;
+}

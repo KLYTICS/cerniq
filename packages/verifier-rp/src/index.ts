@@ -13,7 +13,13 @@ export { checkScopeAndSpend } from './scope-check.js';
 
 // Federated cross-instance trust (Topology C, ADR-0017) — pure resolver,
 // additive, not yet wired into CerniqVerifier.
-export { validateTrustList, isIssuerTrusted, resolvePeer, trustedJwksUrls } from './federation.js';
+export {
+  validateTrustList,
+  isIssuerTrusted,
+  resolvePeer,
+  trustedJwksUrls,
+  loadFederationTrustList,
+} from './federation.js';
 export type {
   FederationPeer,
   FederationTrustList,

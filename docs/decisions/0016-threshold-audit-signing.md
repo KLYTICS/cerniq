@@ -63,8 +63,11 @@ the default threshold scheme, scaffolded (not wired) in
   cosignature bundle + the `ThresholdConfig` id, so verification is reproducible.
 - `/.well-known/audit-signing-key` JWKS lists **all N cosigner public keys** +
   the active `threshold` so third parties verify the quorum offline.
-- The verify-side (`verifyThresholdCosignatures`) is reused by
-  `packages/audit-verifier` and any relying party.
+- The offline verify-side is **already shipped** in `@cerniq/audit-verifier`
+  (`verifyThresholdRoot` / `verifyThresholdCosignatures`, portable @noble), so a
+  regulator or co-op member can verify a quorum-sealed root offline today — even
+  before the producing side is wired. It is parity-gated against this file
+  (`tests/cross-package/threshold-verify-parity.spec.ts`) so the two can't drift.
 
 ### Key ceremony (operational, documented for the first co-op)
 

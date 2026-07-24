@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 
 import {
   isIssuerTrusted,
+  loadFederationTrustList,
   resolvePeer,
   trustedJwksUrls,
   validateTrustList,
@@ -119,6 +120,44 @@ describe('federation trust list (ADR-0017 scaffold)', () => {
         'https://ponce.coop.pr/.well-known/audit-signing-key',
         'https://sanjuan.coop.pr/.well-known/audit-signing-key',
       ]);
+    });
+  });
+
+  describe('loadFederationTrustList', () => {
+    it('parses + validates a JSON string', () => {
+      const json = JSON.stringify({
+        self: 'https://me',
+        peers: [{ instanceId: 'a', issuer: 'https://a', jwksUrl: 'https://a/jwks' }],
+      });
+      const list = loadFederationTrustList(json);
+      expect(list.peers).toHaveLength(1);
+      expect(isIssuerTrusted(list, 'https://a')).toBe(true);
+    });
+
+    it('accepts an already-parsed object', () => {
+      const list = loadFederationTrustList({
+        peers: [{ instanceId: 'a', issuer: 'https://a', jwksUrl: 'https://a/jwks' }],
+      });
+      expect(list.peers).toHaveLength(1);
+    });
+
+    it('throws on invalid JSON', () => {
+      expect(() => loadFederationTrustList('{not json')).toThrow(/not valid JSON/);
+    });
+
+    it('throws when "peers" is missing', () => {
+      expect(() => loadFederationTrustList('{}')).toThrow(/missing the "peers" array/);
+    });
+
+    it('throws when the top level is not an object', () => {
+      expect(() => loadFederationTrustList('[]')).toThrow(/must be an object/);
+    });
+
+    it('propagates trust-list validation errors (e.g. non-https)', () => {
+      const json = JSON.stringify({
+        peers: [{ instanceId: 'a', issuer: 'https://a', jwksUrl: 'http://a/jwks' }],
+      });
+      expect(() => loadFederationTrustList(json)).toThrow(/must be https/);
     });
   });
 });

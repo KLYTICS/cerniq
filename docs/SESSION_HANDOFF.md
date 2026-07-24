@@ -13,6 +13,54 @@
 
 ---
 
+## 2026-07-23 (Smash weak areas — offline auditor moat + federation config) · claim=cerniq:icp-smash · sid=dub11r
+
+**Status:** ✅ Closed the sharpest ICP gap: the co-op governance moat ("verify
+without trusting us") was only half-built — threshold signing existed in
+apps/api but **no offline tool could verify a quorum-sealed chain**. Now the
+auditor/co-op-member can. All additive, all green.
+
+### Offline threshold verification in @cerniq/audit-verifier (the moat)
+
+- `packages/audit-verifier/src/threshold.ts` + spec. Portable (@noble, edge/
+  browser-safe) `verifyThresholdRoot` + `verifyThresholdCosignatures`: a
+  regulator or co-op member verifies a quorum-sealed audit root offline, with
+  zero CERNIQ service. Real-crypto tests incl. **tamper-evidence** (a
+  cosignature over a different root is rejected) and malformed-input safety.
+  Exported from the package index. **10/10 tests.**
+- **Anti-drift parity gate**: `tests/cross-package/threshold-verify-parity.spec.ts`
+  proves the audit-verifier and apps/api threshold verify are byte-identical
+  across an 8-case battery + config-rejection messages. `pnpm test:parity`
+  **88 → 101** passing. Drift is now a build break.
+
+### Federation trust-list loader (Topology C configurability)
+
+- `loadFederationTrustList(source)` in `packages/verifier-rp/src/federation.ts`
+  (+ export, tests): parse a JSON env var / config file (or object) → validate →
+  typed `FederationTrustList`. Fails to start on malformed/invalid config rather
+  than booting a trust misconfiguration. verifier-rp federation tests **14 → 20**.
+
+### Verification
+
+- `pnpm test:parity` → **101 passed** (incl. 13 new threshold-parity cases).
+- `pnpm --filter @cerniq/audit-verifier typecheck` + `test -- threshold` → 10/10;
+  `build` → OK (publish surface intact).
+- `pnpm --filter @cerniq/verifier-rp typecheck` + `test -- federation` → 20/20.
+- `pnpm typecheck` (root) → 0. prettier --check → clean.
+
+### Weak areas found + smashed
+
+1. Threshold signing had no offline verifier → **shipped** (audit-verifier).
+2. Two threshold impls could drift → **parity-gated**.
+3. Topology C had no config loader → **shipped** (loadFederationTrustList).
+
+### Not done (by design)
+
+No producing-side threshold wiring, no CerniqVerifier federation wiring, no
+publish/deploy — all still operator/demand-gated per ADR-0016/0017.
+
+---
+
 ## 2026-07-23 (Governance scaffolds — threshold audit signing + federated trust) · claim=cerniq:gov-scaffolds · sid=dub11r
 
 **Status:** ✅ Two pure, tested, flag-gated governance scaffolds landed for the
