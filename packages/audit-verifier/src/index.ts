@@ -33,12 +33,14 @@ export {
   hasQuorum,
   verifyThresholdCosignatures,
   verifyThresholdRoot,
+  verifyThresholdBundle,
   nobleVerify,
 } from './threshold.js';
 export type {
   Cosigner,
   ThresholdConfig,
   Cosignature,
+  ThresholdBundle,
   VerifyEd25519,
   CosignatureRejection,
   ThresholdVerifyResult,

@@ -59,8 +59,12 @@ index:
   the issuer isn't local, fail with a typed `VerifyError` (untrusted issuer).
 - **Revocation across instances**: each peer keeps its own `/status` +
   revocation feed; the local `RevocationCache` is keyed per peer so one member's
-  revocation cannot be spoofed by another. Cross-instance revocation propagation
-  (a peer publishing a signed revocation list) is a follow-on.
+  revocation cannot be spoofed by another. The signed-list primitive for a peer
+  publishing revocations is **scaffolded** in
+  `packages/verifier-rp/src/federation-revocation.ts` (`SignedRevocationList`,
+  `verifyRevocationList` — Ed25519-signed, freshness-checked, fails closed on
+  malformed/stale/invalid). Wiring it into `RevocationCache` + a publish endpoint
+  on the producing side remains a follow-on.
 - Audit: the local instance records which peer verified a cross-instance token
   (`relyingPartyId`-style attribution), so the chain shows federation activity.
 

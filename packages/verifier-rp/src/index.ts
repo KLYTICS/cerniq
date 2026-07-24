@@ -27,6 +27,21 @@ export type {
   TokenOrigin,
 } from './federation.js';
 
+// Cross-instance signed revocation propagation (ADR-0017 follow-on) — pure,
+// portable; not wired into CerniqVerifier/RevocationCache.
+export {
+  buildRevocationSigningMessage,
+  validateRevocationList,
+  verifyRevocationList,
+  isRevoked,
+} from './federation-revocation.js';
+export type {
+  SignedRevocationList,
+  RevocationVerifyReason,
+  RevocationVerifyResult,
+  RevocationVerifyOptions,
+} from './federation-revocation.js';
+
 export {
   VerifyError,
   ConfigError,

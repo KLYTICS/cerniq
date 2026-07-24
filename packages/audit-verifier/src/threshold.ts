@@ -176,3 +176,65 @@ export function verifyThresholdRoot(
 ): Promise<ThresholdVerifyResult> {
   return verifyThresholdCosignatures(message, cosignatures, cfg, nobleVerify);
 }
+
+/**
+ * A self-contained "quorum seal" an auditor is handed: the canonical audit-root
+ * that was cosigned (base64url), the threshold policy, and the collected
+ * cosignatures. This is the artifact a federation publishes alongside an audit
+ * export so a regulator can verify the seal offline in one call.
+ */
+export interface ThresholdBundle {
+  /** base64url of the canonical audit-root message the cosigners signed. */
+  rootB64u: string;
+  /** M — minimum distinct valid cosignatures. */
+  threshold: number;
+  /** N — the authorized cosigner set (id + public key). */
+  cosigners: Cosigner[];
+  /** The collected cosignatures over the root. */
+  cosignatures: Cosignature[];
+}
+
+/**
+ * Verify a threshold seal bundle (JSON string or parsed object) offline.
+ * Throws a single clear error on malformed structure; otherwise returns the
+ * quorum verdict. This is what the `cerniq-audit-verify verify-threshold`
+ * command calls.
+ */
+export async function verifyThresholdBundle(
+  bundle: string | unknown,
+): Promise<ThresholdVerifyResult> {
+  let parsed: unknown = bundle;
+  if (typeof bundle === 'string') {
+    try {
+      parsed = JSON.parse(bundle);
+    } catch (err) {
+      throw new Error(
+        `threshold bundle is not valid JSON: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+    throw new Error('threshold bundle must be an object');
+  }
+  const b = parsed as Record<string, unknown>;
+  if (typeof b.rootB64u !== 'string' || !b.rootB64u.trim()) {
+    throw new Error('threshold bundle "rootB64u" must be a non-empty base64url string');
+  }
+  if (!Array.isArray(b.cosigners)) throw new Error('threshold bundle "cosigners" must be an array');
+  if (!Array.isArray(b.cosignatures)) {
+    throw new Error('threshold bundle "cosignatures" must be an array');
+  }
+  let message: Uint8Array;
+  try {
+    message = decodeBase64Url(b.rootB64u);
+  } catch (err) {
+    throw new Error(
+      `threshold bundle "rootB64u" is not valid base64url: ${err instanceof Error ? err.message : String(err)}`,
+    );
+  }
+  const cfg: ThresholdConfig = {
+    threshold: b.threshold as number,
+    cosigners: b.cosigners as Cosigner[],
+  };
+  return await verifyThresholdRoot(message, b.cosignatures as Cosignature[], cfg);
+}

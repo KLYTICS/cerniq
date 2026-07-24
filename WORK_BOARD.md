@@ -1001,6 +1001,20 @@ README.md`
   and a federation trust-list loader (env/file → validated list) for Topology C.
 - **Remaining (gated)**: same as M-059 (producing-side + verifier wiring).
 
+### M-061 · Auditor CLI command + cross-instance revocation
+
+- **STATUS**: ✅ landed by sid=dub11r @ 2026-07-23.
+- **Paths**: `packages/audit-verifier/src/{threshold,cli,index}.ts` (+ threshold
+  spec), `packages/verifier-rp/src/federation-revocation.ts` (+ spec, index),
+  `docs/decisions/{0016,0017}-*.md`.
+- **Shipped**: `cerniq-audit-verify verify-threshold <seal.json>` (offline quorum
+  verdict, exit 0 iff quorum met) over the tested `verifyThresholdBundle`; and a
+  signed cross-instance revocation-list primitive (`SignedRevocationList`,
+  `verifyRevocationList` — Ed25519 + freshness, fails closed) closing the
+  ADR-0017 revocation gap. audit-verifier 33 tests, verifier-rp 88 tests.
+- **Remaining (gated)**: wire revocation into `RevocationCache` + a producing-side
+  publish endpoint; the threshold signer producing side (M-059).
+
 ---
 
 ## How to add a new module to this board

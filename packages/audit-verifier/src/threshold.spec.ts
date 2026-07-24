@@ -5,6 +5,7 @@ import { encodeBase64Url } from './canonical.js';
 import {
   hasQuorum,
   validateThresholdConfig,
+  verifyThresholdBundle,
   verifyThresholdCosignatures,
   verifyThresholdRoot,
   type Cosignature,
@@ -160,5 +161,54 @@ describe('audit-verifier threshold (ADR-0016, auditor-facing)', () => {
       );
       expect(r.rejected).toContainEqual({ cosignerId: 'ponce', reason: 'invalid-signature' });
     });
+  });
+});
+
+describe('verifyThresholdBundle (offline seal — what the CLI calls)', () => {
+  it('verifies a real 2-of-3 seal bundle from JSON', async () => {
+    const sks = [
+      ed.utils.randomPrivateKey(),
+      ed.utils.randomPrivateKey(),
+      ed.utils.randomPrivateKey(),
+    ];
+    const pubs = await Promise.all(sks.map((sk) => ed.getPublicKeyAsync(sk)));
+    const bundle = {
+      rootB64u: encodeBase64Url(MESSAGE),
+      threshold: 2,
+      cosigners: [
+        { id: 'sanjuan', publicKeyB64u: encodeBase64Url(pubs[0]!) },
+        { id: 'ponce', publicKeyB64u: encodeBase64Url(pubs[1]!) },
+        { id: 'mayaguez', publicKeyB64u: encodeBase64Url(pubs[2]!) },
+      ],
+      cosignatures: [
+        {
+          cosignerId: 'sanjuan',
+          signatureB64u: encodeBase64Url(await ed.signAsync(MESSAGE, sks[0]!)),
+        },
+        {
+          cosignerId: 'ponce',
+          signatureB64u: encodeBase64Url(await ed.signAsync(MESSAGE, sks[1]!)),
+        },
+      ],
+    };
+    const r = await verifyThresholdBundle(JSON.stringify(bundle));
+    expect(r.quorumMet).toBe(true);
+    expect(r.validSigners.sort()).toEqual(['ponce', 'sanjuan']);
+  });
+
+  it('throws on invalid JSON', async () => {
+    await expect(verifyThresholdBundle('{not json')).rejects.toThrow(/not valid JSON/);
+  });
+
+  it('throws when rootB64u is missing', async () => {
+    await expect(
+      verifyThresholdBundle(JSON.stringify({ threshold: 1, cosigners: [], cosignatures: [] })),
+    ).rejects.toThrow(/"rootB64u" must be/);
+  });
+
+  it('throws when cosigners/cosignatures are not arrays', async () => {
+    await expect(
+      verifyThresholdBundle(JSON.stringify({ rootB64u: 'AAAA', threshold: 1, cosignatures: [] })),
+    ).rejects.toThrow(/"cosigners" must be an array/);
   });
 });

@@ -13,6 +13,47 @@
 
 ---
 
+## 2026-07-23 (Auditor CLI command + cross-instance revocation) · claim=cerniq:auditor-cli-revocation · sid=dub11r
+
+**Status:** ✅ Completed the auditor UX and closed the one honest Topology-C gap.
+Additive, portable, unwired; all gates green.
+
+### `cerniq-audit-verify verify-threshold` (auditor one-command)
+
+- `verifyThresholdBundle(bundle)` in `packages/audit-verifier/src/threshold.ts`
+  (async so all validation errors reject, never throw sync) + the CLI command.
+  A regulator runs `cerniq-audit-verify verify-threshold <seal.json>` and gets a
+  human or `--json` verdict; **exit 0 iff quorum met**. Smoke-tested via built
+  dist (both modes, exit codes). audit-verifier tests 10 → **14** (+ bundle
+  cases), full package **33** green.
+
+### Cross-instance signed revocation (ADR-0017 follow-on)
+
+- `packages/verifier-rp/src/federation-revocation.ts` (+ spec, exports).
+  `SignedRevocationList` + `buildRevocationSigningMessage` (domain-separated,
+  sorted, deterministic — no JSON-canonicalization dependency) +
+  `verifyRevocationList` (Ed25519 sig + freshness; **fails closed** with
+  `malformed | stale | invalid-signature`, never throws) + `isRevoked`.
+  Real-crypto tests cover tamper (added revoked id → invalid-signature),
+  wrong-key, staleness window, order-independence, newline-injection guard.
+  verifier-rp federation tests 20 → **30**, full package **88** green.
+
+### Verification
+
+- `pnpm typecheck` (root) → 0. `pnpm test:parity` → 101 (unchanged).
+- audit-verifier typecheck + test (33) + build OK; CLI smoke via node dist OK.
+- verifier-rp typecheck + test (88). `publish:dry-run` → 153 pass · 0 fail.
+- prettier --check → clean.
+
+### Not done (by design)
+
+Producing sides remain operator work: no threshold signer wiring, no
+`RevocationCache`/publish-endpoint wiring, no CerniqVerifier federation branch.
+ADR-0016/0017 updated to reflect what's now shipped vs. follow-on. No publish/
+deploy. **BATE trust-score explainability (OD-001/002) is next, per operator.**
+
+---
+
 ## 2026-07-23 (Smash weak areas — offline auditor moat + federation config) · claim=cerniq:icp-smash · sid=dub11r
 
 **Status:** ✅ Closed the sharpest ICP gap: the co-op governance moat ("verify

@@ -2,6 +2,11 @@
 // CERNIQ audit-verifier CLI.
 //
 //   cerniq-audit-verify verify <export.ndjson> [options]
+//   cerniq-audit-verify verify-threshold <seal-bundle.json> [--json]
+//
+// `verify-threshold` verifies an M-of-N quorum seal (ADR-0016) offline: the
+// bundle carries the cosigned audit root, the threshold policy, the cosigner
+// public keys, and the collected cosignatures. Exit 0 iff quorum is met.
 //
 // Options:
 //   --jwks <url>           Fetch JWKS from URL (HTTPS).
@@ -27,6 +32,7 @@ import { argv, exit, stdout, stderr } from 'node:process';
 
 import { verifyChain } from './chain.js';
 import { loadJwksFromFile, loadJwksFromUrl } from './jwks.js';
+import { verifyThresholdBundle } from './threshold.js';
 import type { ChainReport } from './types.js';
 
 import { parseAuditNdjson } from './index.js';
@@ -75,8 +81,40 @@ function parseArgs(input: string[]): CliArgs {
   return args;
 }
 
+async function runThreshold(input: string[]): Promise<number> {
+  const bundlePath = input[1];
+  if (!bundlePath || bundlePath.startsWith('--')) {
+    fail('missing bundle path: cerniq-audit-verify verify-threshold <bundle.json>', 2);
+  }
+  const json = await readFile(bundlePath, 'utf8');
+  const result = await verifyThresholdBundle(json);
+  const asJson = input.includes('--json');
+  if (asJson) {
+    stdout.write(JSON.stringify(result, null, 2) + '\n');
+  } else {
+    const tag = result.quorumMet ? '✓ QUORUM MET' : '✗ QUORUM NOT MET';
+    stdout.write(`CERNIQ audit threshold seal — ${tag}\n`);
+    stdout.write('─'.repeat(60) + '\n');
+    stdout.write(`threshold     : ${result.threshold}\n`);
+    stdout.write(
+      `valid signers : ${result.validSigners.length} (${result.validSigners.join(', ') || 'none'})\n`,
+    );
+    if (result.rejected.length > 0) {
+      stdout.write(`rejected      :\n`);
+      for (const r of result.rejected) {
+        stdout.write(`  • ${r.cosignerId}: ${r.reason}\n`);
+      }
+    }
+  }
+  return result.quorumMet ? 0 : 1;
+}
+
 async function main(): Promise<number> {
-  const args = parseArgs(argv.slice(2));
+  const raw = argv.slice(2);
+  if (raw[0] === 'verify-threshold') {
+    return runThreshold(raw);
+  }
+  const args = parseArgs(raw);
 
   let jwks;
   if (args.jwksFile) {
