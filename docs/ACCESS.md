@@ -175,12 +175,13 @@ Walkthrough: [`examples/ai-platform-tool-call`](../examples/ai-platform-tool-cal
 
 ## 7. Operate it
 
-| Surface            | How                                                               | State                      |
-| ------------------ | ----------------------------------------------------------------- | -------------------------- |
-| **Dashboard**      | agents, policies, audit, keys, MCP servers                        | code-green; gated on Auth0 |
-| **CLI** (`cerniq`) | `login`, `agents`, `policy`, `verify`, `events tail`, `doctor`    | Go binary; releases-gated  |
-| **Discovery**      | `GET /.well-known/pricing.json`, `/.well-known/audit-signing-key` | live on any running API    |
-| **Docs site**      | `cerniq.io` (live)                                                | live                       |
+| Surface            | How                                                                                                              | State                      |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| **Dashboard**      | agents, policies, audit, keys, MCP servers                                                                       | code-green; gated on Auth0 |
+| **CLI** (`cerniq`) | `login`, `agents`, `policy`, `verify`, `events tail`, `doctor`                                                   | Go binary; releases-gated  |
+| **Discovery**      | `GET /.well-known/pricing.json`, `/.well-known/audit-signing-key`                                                | live on any running API    |
+| **Trust explain**  | `GET /v1/agents/:id/trust/explain` · SDK `agents.explainTrust(id)` — band context + drivers + weights provenance | code-green                 |
+| **Docs site**      | `cerniq.io` (live)                                                                                               | live                       |
 
 ---
 

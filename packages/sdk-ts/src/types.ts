@@ -92,6 +92,49 @@ export interface VerifyResult {
   ttl: number;
 }
 
+// ── Trust-score explainability (GET /v1/agents/:id/trust/explain) ────────────
+
+export type TrustWeightsStatus = 'interim-default' | 'operator-signed';
+
+export interface TrustWeightsProvenance {
+  version: string;
+  status: TrustWeightsStatus;
+  note: string;
+}
+
+export interface TrustBandContext {
+  band: TrustBand;
+  bandFloor: number;
+  marginAboveFloor: number;
+  nextBandUp: TrustBand | null;
+  pointsToNextBandUp: number | null;
+  bandBelow: TrustBand | null;
+}
+
+export interface TrustDriver {
+  kind: string;
+  delta: number;
+  direction: 'raised' | 'lowered' | 'neutral';
+  reason: string;
+}
+
+export interface TrustScoreNarrative {
+  score: number;
+  delta: number;
+  band: TrustBandContext;
+  topDrivers: TrustDriver[];
+  summary: string;
+  weights: TrustWeightsProvenance;
+}
+
+export interface AgentTrustExplanation {
+  agentId: string;
+  narrative: TrustScoreNarrative;
+  stored: { score: number; band: TrustBand };
+  signalWindowDays: number;
+  signalsConsidered: number;
+}
+
 export interface CerniqConfig {
   /** Management API key (`cerniq_sk_…`). Required for agent/policy operations. */
   apiKey?: string;

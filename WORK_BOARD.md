@@ -1028,6 +1028,18 @@ README.md`
   "why did my score change" panel; flip provenance to `operator-signed` when
   OD-001 is DECIDED.
 
+### M-063 · BATE explainability wired — endpoint + SDK method
+
+- **STATUS**: ✅ landed by sid=dub11r @ 2026-07-23.
+- **Paths**: `apps/api/src/modules/bate/{bate.service,bate.trust.controller,bate.module}.ts`
+  (+ 2 specs), `packages/sdk-ts/src/{agent,types}.ts`.
+- **Shipped**: `GET /v1/agents/:agentId/trust/explain` (principal-scoped,
+  404-not-403, swagger DTOs) over `BateService.explainTrust`, and the typed SDK
+  method `cerniq.agents.explainTrust(agentId)`. Surfaces M-062's narrative so
+  the dashboard panel + CLI consume one call. bate module 62 tests green.
+- **Remaining (gated)**: dashboard "why did my score change" panel UI; flip
+  weights provenance to `operator-signed` on OD-001 sign-off.
+
 ---
 
 ## How to add a new module to this board

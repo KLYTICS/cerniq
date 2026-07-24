@@ -13,6 +13,46 @@
 
 ---
 
+## 2026-07-23 (BATE explainability WIRED — endpoint + SDK method, low local overhead) · claim=cerniq:bate-explain-wire · sid=dub11r
+
+**Status:** ✅ Surfaced the BATE explainability (previously pure/unwired) as a
+real, principal-scoped API endpoint **and** a typed SDK method — so local pickup
+is a one-liner, not plumbing. All gates green.
+
+### Endpoint — `GET /v1/agents/:agentId/trust/explain`
+
+- `BateService.explainTrust(principalId, agentId)` — scopes the agent by
+  `principalId` (CLAUDE.md invariant #5), loads the 30-day signal window, runs
+  `scorer.explain` → `explainBateScore`, and returns the narrative + the stored
+  score/band (so worker-lag divergence is visible, not hidden) + signal count.
+  Returns `null` when the agent isn't owned → controller throws **404 (not 403)**,
+  no cross-tenant existence leak (mirrors the report path).
+- `BateTrustController` (`agents/:agentId/trust` GET `explain`) with swagger
+  response DTOs, registered in `BateModule`. Read-only; global `@Auth()` guard.
+
+### SDK — `cerniq.agents.explainTrust(agentId)`
+
+- Added to `@cerniq/sdk` `AgentClient` + full response types
+  (`AgentTrustExplanation`, `TrustScoreNarrative`, `TrustBandContext`,
+  `TrustDriver`, `TrustWeightsProvenance`) in `packages/sdk-ts/src/types.ts`
+  (auto-exported). A dashboard/CLI gets the typed call for free.
+
+### Verification
+
+- `pnpm typecheck` (root) → 0. `pnpm --filter @cerniq/sdk typecheck` → clean.
+- `pnpm --filter @cerniq/api test -- --testPathPattern bate` → **62 passed**
+  (incl. new controller + service specs: principal-scoping, 404-not-403,
+  narrative + stored + provenance-default).
+- `pnpm test:parity` → 101. `publish:dry-run` → 0 fail. prettier → clean.
+
+### What this reduces for local pickup
+
+The dashboard "why did my score change" panel + any CLI now consume one endpoint /
+one SDK call. Weights stay OD-001-gated; the endpoint discloses `interim-default`
+until you flip `weightsStatus` to `operator-signed`. No publish/deploy performed.
+
+---
+
 ## 2026-07-23 (BATE trust-score explainability — defensible number for the pitch) · claim=cerniq:bate-explain · sid=dub11r
 
 **Status:** ✅ Closed the biggest pitch-defensibility gap: "how is the 0–1000

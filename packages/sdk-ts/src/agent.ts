@@ -1,5 +1,11 @@
 import type { HttpClient } from './http.js';
-import type { AgentRecord, AgentStatus, RegisterAgentInput, TrustBand } from './types.js';
+import type {
+  AgentRecord,
+  AgentStatus,
+  AgentTrustExplanation,
+  RegisterAgentInput,
+  TrustBand,
+} from './types.js';
 
 export interface HandshakeChallenge {
   agentId: string;
@@ -61,6 +67,17 @@ export class AgentClient {
     return this.http.request(`/agents/${encodeURIComponent(agentId)}/audit`, {
       method: 'GET',
       query,
+    });
+  }
+
+  /**
+   * Explain an agent's BATE trust score — band context (how far to the next
+   * band), the top drivers ranked by impact, and honest weights provenance
+   * (interim-default vs. operator-signed). Scoped to the caller's principal.
+   */
+  explainTrust(agentId: string): Promise<AgentTrustExplanation> {
+    return this.http.request(`/agents/${encodeURIComponent(agentId)}/trust/explain`, {
+      method: 'GET',
     });
   }
 
