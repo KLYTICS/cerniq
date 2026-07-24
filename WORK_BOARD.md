@@ -1015,6 +1015,19 @@ README.md`
 - **Remaining (gated)**: wire revocation into `RevocationCache` + a producing-side
   publish endpoint; the threshold signer producing side (M-059).
 
+### M-062 · BATE trust-score explainability
+
+- **STATUS**: ✅ landed by sid=dub11r @ 2026-07-23 (pure, unwired).
+- **Paths**: `apps/api/src/modules/bate/bate.explain.ts` (+ spec).
+- **Shipped**: `explainBateScore` — band context (canonical `TRUST_BAND_THRESHOLDS`
+  from `@cerniq/types`, distance-to-next-band), ranked drivers, plain-language
+  summary, and **honest weights provenance** (`interim-default` OD-001 vs.
+  `operator-signed`; never fabricates sign-off). 9 tests. Makes the 0–1000 score
+  defensible for the security/treasurer persona.
+- **Remaining (gated)**: surface via a `bate explain` endpoint/CLI + the dashboard
+  "why did my score change" panel; flip provenance to `operator-signed` when
+  OD-001 is DECIDED.
+
 ---
 
 ## How to add a new module to this board

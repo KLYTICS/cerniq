@@ -13,6 +13,45 @@
 
 ---
 
+## 2026-07-23 (BATE trust-score explainability — defensible number for the pitch) · claim=cerniq:bate-explain · sid=dub11r
+
+**Status:** ✅ Closed the biggest pitch-defensibility gap: "how is the 0–1000
+trust score computed, and why is my agent here?" now has a clean, honest answer.
+Pure, tested, unwired; no fabricated weights.
+
+### bate.explain.ts (pure narrative builder)
+
+- `apps/api/src/modules/bate/bate.explain.ts` (+ spec). `explainBateScore` turns
+  the scorer's raw `ScoringExplanation` into a `BateScoreNarrative`:
+  - **Band context** via the canonical `TRUST_BAND_THRESHOLDS` from `@cerniq/types`
+    (same constant the dashboard + RPs use — no drift): current band, margin
+    above floor, and **exact points to the next band up** ("130 below PLATINUM").
+  - **Top drivers** ranked by |delta|, direction-tagged (raised/lowered), plain
+    reason.
+  - **Honest weights provenance**: discloses the weight table as
+    `interim-default` (OD-001) by default and **never claims operator sign-off
+    that hasn't happened** — flip `weightsStatus: 'operator-signed'` only when
+    OD-001 is DECIDED. This disclosure is the enterprise move: the number is
+    defensible _because_ its basis is stated.
+  - **One-line summary** for a dashboard panel or a pitch.
+- Pure (no NestJS/DB/I/O); reuses the existing `BateScorer.explain()` output.
+  **9/9 tests** (band boundaries, distance-to-band, driver ranking, provenance
+  default vs. signed, quiet window).
+
+### Verification
+
+- `pnpm --filter @cerniq/api typecheck` → clean; `pnpm typecheck` (root) → 0.
+- `pnpm --filter @cerniq/api test -- --testPathPattern bate.explain` → 9/9.
+- prettier --check → clean.
+
+### Not done (by design)
+
+Not wired to a controller/CLI (the dashboard "why did my score change" panel +
+a `bate explain` endpoint are the surfacing step). BATE weights themselves stay
+OD-001-gated — I disclose their status, I do not fabricate them. No publish/deploy.
+
+---
+
 ## 2026-07-23 (Auditor CLI command + cross-instance revocation) · claim=cerniq:auditor-cli-revocation · sid=dub11r
 
 **Status:** ✅ Completed the auditor UX and closed the one honest Topology-C gap.
