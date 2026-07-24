@@ -13,6 +13,49 @@
 
 ---
 
+## 2026-07-23 (Governance scaffolds — threshold audit signing + federated trust) · claim=cerniq:gov-scaffolds · sid=dub11r
+
+**Status:** ✅ Two pure, tested, flag-gated governance scaffolds landed for the
+next cooperative asks — **not wired** into any hot path (no publish/deploy).
+
+### Threshold audit signing (OD-027 → ADR-0016, proposed)
+
+- `apps/api/src/common/crypto/threshold-audit-signer.ts` + spec. **M-of-N
+  detached Ed25519 co-signatures** over the audit root — reuses the existing
+  curve/verifier (no exotic crypto, honours CLAUDE.md "one curve"). The
+  security-critical _verify_ side is fully implemented: `verifyThresholdCosignatures`
+  rejects unknown cosigners / duplicates / invalid sigs with no silent quorum
+  weakening; `validateThresholdConfig` rejects unreachable quorums. Producing
+  side is a seam (`ThresholdAuditSigner`) with a `SingleKeyThresholdSigner`
+  default (quorum of 1 = today's behavior). **13/13 tests.** Integration into
+  `AuditSignerService` is documented in ADR-0016 and gated behind
+  `CERNIQ_AUDIT_THRESHOLD_ENABLED` + a co-op key ceremony. OD-027 points at it.
+
+### Federated cross-instance trust (Topology C → ADR-0017, proposed)
+
+- `packages/verifier-rp/src/federation.ts` + spec (additive index export).
+  Pure, **edge-safe** trust-list resolver: `resolvePeer(list, {issuer, kid})`
+  routes a token to the right — and only a trusted — peer JWKS, **failing closed**
+  on unknown issuer / disabled peer / self-loop / kid-pin miss.
+  `validateTrustList` throws on ambiguous config (dup ids, colliding issuers,
+  non-HTTPS). **14/14 tests.** Wiring into `CerniqVerifier` (federation-aware key
+  resolution + per-peer revocation) is documented in ADR-0017, not done.
+
+### Verification
+
+- `pnpm typecheck` (root, all workspaces) → **0** (additive changes, still green).
+- `pnpm --filter @cerniq/api test -- --testPathPattern threshold-audit-signer` → 13/13.
+- `pnpm --filter @cerniq/verifier-rp typecheck` + `test -- federation` → clean, 14/14.
+- prettier --check on all new files → clean.
+
+### Not done (by design)
+
+- Neither scaffold is wired to a hot path; no `AuditSignerService`/`CerniqVerifier`
+  change. No publish/deploy. FROST + cross-instance revocation propagation are
+  documented as follow-ons, not built.
+
+---
+
 ## 2026-07-23 (Gates to green — SDK-drift reconciliation + SCALE/COOP scaffold) · claim=cerniq:gates-green · sid=dub11r
 
 **Status:** ✅ Ran the full gate suite and flipped the last workspace red to

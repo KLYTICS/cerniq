@@ -11,6 +11,16 @@ export { normalizeClaims, remainingTtlSeconds } from './policy-claims.js';
 export type { NormalizedPolicyClaims } from './policy-claims.js';
 export { checkScopeAndSpend } from './scope-check.js';
 
+// Federated cross-instance trust (Topology C, ADR-0017) — pure resolver,
+// additive, not yet wired into CerniqVerifier.
+export { validateTrustList, isIssuerTrusted, resolvePeer, trustedJwksUrls } from './federation.js';
+export type {
+  FederationPeer,
+  FederationTrustList,
+  PeerResolution,
+  TokenOrigin,
+} from './federation.js';
+
 export {
   VerifyError,
   ConfigError,

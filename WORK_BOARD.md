@@ -971,6 +971,23 @@ README.md`
   creds, OD-023 + G-gates); resolve the npm CLI policies-API drift if that TS
   package is ever to publish.
 
+### M-059 · Governance scaffolds — threshold audit signing + federated trust
+
+- **STATUS**: ✅ landed by sid=dub11r @ 2026-07-23 (scaffolds only, unwired).
+- **Paths**: `apps/api/src/common/crypto/threshold-audit-signer.ts` (+ spec),
+  `packages/verifier-rp/src/federation.ts` (+ spec, index export),
+  `docs/decisions/0016-threshold-audit-signing.md`,
+  `docs/decisions/0017-federated-cross-instance-trust.md`.
+- **Shipped**: OD-027 M-of-N co-signature quorum (verify side fully implemented,
+  single-key default, flag-gated; 13 tests) + Topology C federation trust-list
+  resolver (pure, edge-safe, fail-closed; 14 tests). Both ADR-documented
+  (proposed) with integration plans. Not wired to `AuditSignerService` or
+  `CerniqVerifier`.
+- **Remaining (gated on demand)**: wire threshold signer behind
+  `CERNIQ_AUDIT_THRESHOLD_ENABLED` + co-op key ceremony (ADR-0016);
+  federation-aware key resolution + per-peer revocation in `CerniqVerifier`
+  (ADR-0017); FROST + cross-instance revocation propagation are follow-ons.
+
 ---
 
 ## How to add a new module to this board
